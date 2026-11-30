@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Acuerdos de Pago de Multas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra de navegación superior -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Icono Documento/Escudo -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Acuerdos de Pago</h1>
+          <p class="text-xs text-slate-500">Control de multas, cuotas y alertas de vencimiento</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Botón Exportar JSON -->
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Exportar</span>
+        </button>
+
+        <!-- Botón Importar JSON -->
+        <label for="inputImport" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Importar</span>
+          <input id="inputImport" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <!-- Botón Nuevo Acuerdo -->
+        <button id="btnOpenNewModal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Nuevo Acuerdo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 1. PANEL DE ALERTAS DE PAGOS VENCIDOS -->
+    <section id="alertsSection" class="hidden">
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-red-900">Alertas de Pagos Vencidos</h2>
+              <p class="text-xs sm:text-sm text-red-700">Clientes con fechas de compromiso incumplidas que aún no registran pago.</p>
+            </div>
+          </div>
+          <span id="alertsBadgeCount" class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">
+            0 vencidos
+          </span>
+        </div>
+
+        <!-- Lista de alertas -->
+        <div id="alertsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 2. DASHBOARD DE MÉTRICAS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Deuda Pendiente -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Deuda Pendiente</p>
+          <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="metricPendingDebt" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">$0</p>
+        <p class="mt-1 text-xs text-slate-500">Saldo total por cobrar</p>
+      </div>
+
+      <!-- Total Cobrado -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Cobrado</p>
+          <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="metricTotalCollected" class="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-600">$0</p>
+        <p class="mt-1 text-xs text-slate-500">Suma de pagos registrados</p>
+      </div>
+
+      <!-- Acuerdos Activos -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Acuerdos Activos</p>
+          <span class="p-2 rounded-xl bg-blue-50 text-blue-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="metricActiveAgreements" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+        <p id="metricSettledSub" class="mt-1 text-xs text-slate-500">0 saldados</p>
+      </div>
+
+      <!-- Alertas Vencidas -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alertas Vencidas</p>
+          <span class="p-2 rounded-xl bg-red-50 text-red-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </span>
+        </div>
+        <p id="metricOverdueCount" class="mt-3 text-2xl sm:text-3xl font-extrabold text-red-600">0</p>
+        <p class="mt-1 text-xs text-slate-500">Compromisos sin pagar</p>
+      </div>
+    </section>
+
+    <!-- 3. BARRA DE BÚSQUEDA Y FILTROS -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <!-- Buscador -->
+      <div class="relative flex-1">
+        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Buscar por nombre de cliente, patente o acta..."
+          class="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+        />
+      </div>
+
+      <!-- Filtros -->
+      <div id="filterButtons" class="flex items-center gap-1.5 flex-wrap">
+        <button data-filter="all" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-indigo-600 text-white">Todos</button>
+        <button data-filter="overdue" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Con Alertas</button>
+        <button data-filter="ontrack" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Al Día</button>
+        <button data-filter="settled" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Saldados</button>
+      </div>
+    </section>
+
+    <!-- 4. LISTADO DE ACUERDOS -->
+    <section id="agreementsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
+
+    <!-- Estado Vacío -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">No se encontraron acuerdos</h3>
+      <p class="text-sm text-slate-500 mt-1">Prueba cambiando el filtro de búsqueda o crea un nuevo acuerdo de pago.</p>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Los datos se guardan automáticamente en este navegador (LocalStorage).</p>
+      <p>Fecha actual del sistema: <span id="currentDateLabel" class="font-semibold text-slate-700"></span></p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CREAR NUEVO ACUERDO DE PAGO -->
+  <!-- ===================================================================== -->
+  <div id="newAgreementModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl my-auto overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Nuevo Acuerdo de Pago</h3>
+          <p class="text-xs text-slate-500">Ingresa los datos del cliente, la deuda y las fechas de compromiso.</p>
+        </div>
+        <button type="button" data-close-modal="newAgreementModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="newAgreementForm" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre del Cliente *</label>
+            <input id="clientName" type="text" required placeholder="Ej: Carlos Gómez" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Deuda Total por Multas ($) *</label>
+            <input id="totalDebt" type="number" min="1" step="0.01" required placeholder="Ej: 150000" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Notas opcionales (Patente, Nro. de Acta, Teléfono)</label>
+          <input id="agreementNotes" type="text" placeholder="Ej: Patente AB123CD - Acta #45890" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Generador rápido de cuotas mensuales -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Generador rápido de fechas mensuales</span>
+            <span class="text-xs text-slate-500">Opcional: divide la deuda automáticamente</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Primera fecha</label>
+              <input id="genStartDate" type="date" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Cantidad de cuotas</label>
+              <input id="genInstallments" type="number" min="1" max="36" value="3" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex items-end">
+              <button id="btnGenerateDates" type="button" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 rounded-xl transition">
+                Generar Fechas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fechas de compromiso manuales -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold text-slate-700">Fechas de Compromiso de Pago *</label>
+            <button id="btnAddScheduleRow" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Agregar fecha
+            </button>
+          </div>
+          <div id="scheduleRowsContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="newAgreementModal" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+            Guardar Acuerdo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: REGISTRAR PAGO MANUAL -->
+  <!-- ===================================================================== -->
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Registrar Pago</h3>
+          <p id="payModalSubtitle" class="text-xs text-slate-500">Cliente</p>
+        </div>
+        <button type="button" data-close-modal="paymentModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="paymentForm" class="p-6 space-y-4">
+        <input type="hidden" id="payAgreementId" />
+        <input type="hidden" id="payScheduleId" />
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-600">Saldo pendiente actual:</span>
+          <span id="payCurrentBalance" class="text-base font-extrabold text-slate-900">$0</span>
+        </div>
+
+        <div id="payScheduleInfoBox" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-800">
+          Se marcará como pagada la fecha de compromiso del <strong id="payScheduleDateLabel"></strong>.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monto Abonado ($) *</label>
+          <input id="payAmount" type="number" min="0.01" step="0.01" required placeholder="Ej: 50000" class="w-full px-3.5 py-2.5 text-base font-bold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="mt-1 text-[11px] text-slate-500">Este monto se descontará automáticamente del total de la deuda.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha en que realizó el pago *</label>
+          <input id="payDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Comprobante / Nota (opcional)</label>
+          <input id="payNote" type="text" placeholder="Ej: Transferencia bancaria #8841" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="paymentModal" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+            Confirmar Pago
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: AGREGAR NUEVA FECHA A ACUERDO EXISTENTE -->
+  <!-- ===================================================================== -->
+  <div id="addDateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Agregar Fecha de Compromiso</h3>
+          <p id="addDateSubtitle" class="text-xs text-slate-500">Cliente</p>
+        </div>
+        <button type="button" data-close-modal="addDateModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addDateForm" class="p-6 space-y-4">
+        <input type="hidden" id="addDateAgreementId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha de Compromiso *</label>
+          <input id="newDueDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monto Sugerido ($) (opcional)</label>
+          <input id="newDueAmount" type="number" min="0" step="0.01" placeholder="Ej: 25000" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="addDateModal" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+            Agregar Fecha
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMACIÓN DE ELIMINACIÓN -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">¿Eliminar acuerdo?</h3>
+          <p id="confirmMessage" class="text-xs text-slate-500 mt-0.5">Esta acción no se puede deshacer.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="confirmModal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button id="btnConfirmDelete" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      const STORAGE_KEY = 'acuerdos_multas_v1';
+
+      // Estado global
+      let agreements = [];
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let pendingDeleteId = null;
+
+      // Utilidades de fechas (formato YYYY-MM-DD local para evitar desfases UTC)
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysISO(baseISO, days) {
+        const [y, m, d] = baseISO.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        const nd = String(dt.getDate()).padStart(2, '0');
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function addMonthsISO(baseISO, months) {
+        const [y, m, d] = baseISO.split('-').map(Number);
+        const dt = new Date(y, m - 1 + months, d);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        const nd = String(dt.getDate()).padStart(2, '0');
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function diffDays(dateISOA, dateISOB) {
+        const [y1, m1, d1] = dateISOA.split('-').map(Number);
+        const [y2, m2, d2] = dateISOB.split('-').map(Number);
+        const utc1 = Date.UTC(y1, m1 - 1, d1);
+        const utc2 = Date.UTC(y2, m2 - 1, d2);
+        return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
+      }
+
+      function formatDateES(isoStr) {
+        if (!isoStr) return '-';
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function formatMoney(amount) {
+        return new Intl.NumberFormat('es-AR', {
+          style: 'currency',
+          currency: 'ARS',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        }).format(amount || 0);
+      }
+
+      function generateId() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Cálculos derivados de un acuerdo
+      function getAgreementStats(agreement) {
+        const today = getTodayISO();
+        const totalPaid = (agreement.payments || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const remaining = Math.max(0, Number(agreement.totalDebt) - totalPaid);
+        const isSettled = remaining <= 0.009;
+        const progress = agreement.totalDebt > 0
+          ? Math.min(100, Math.round((totalPaid / agreement.totalDebt) * 100))
+          : 100;
+
+        const overdueSchedules = isSettled
+          ? []
+          : (agreement.schedules || []).filter(s => !s.paid && s.dueDate < today);
+
+        return {
+          totalPaid,
+          remaining,
+          isSettled,
+          progress,
+          overdueSchedules,
+          hasOverdue: overdueSchedules.length > 0,
+        };
+      }
+
+      // Persistencia en localStorage
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(agreements));
+        } catch (err) {
+          showToast('No se pudo guardar en el navegador.', 'error');
+        }
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              agreements = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Error leyendo localStorage:', err);
+        }
+
+        // Datos iniciales de ejemplo (solo si no hay nada guardado)
+        const today = getTodayISO();
+        agreements = [
+          {
+            id: generateId(),
+            clientName: 'Martín Fernández',
+            totalDebt: 180000,
+            notes: 'Patente AE492KL • Acta #90412 (Exceso de velocidad)',
+            createdAt: addDaysISO(today, -35),
+            schedules: [
+              { id: generateId(), dueDate: addDaysISO(today, -30), expectedAmount: 60000, paid: true, paidDate: addDaysISO(today, -30), paidAmount: 60000 },
+              { id: generateId(), dueDate: addDaysISO(today, -4), expectedAmount: 60000, paid: false, paidDate: null, paidAmount: 0 },
+              { id: generateId(), dueDate: addDaysISO(today, 26), expectedAmount: 60000, paid: false, paidDate: null, paidAmount: 0 },
+            ],
+            payments: [
+              { id: generateId(), date: addDaysISO(today, -30), amount: 60000, note: 'Pago cuota 1 - Transferencia' },
+            ],
+          },
+          {
+            id: generateId(),
+            clientName: 'Lucía Morales',
+            totalDebt: 95000,
+            notes: 'Patente AC118TR • Acta #77201 (Estacionamiento indebido)',
+            createdAt: addDaysISO(today, -15),
+            schedules: [
+              { id: generateId(), dueDate: addDaysISO(today, -10), expectedAmount: 45000, paid: true, paidDate: addDaysISO(today, -10), paidAmount: 45000 },
+              { id: generateId(), dueDate: addDaysISO(today, 15), expectedAmount: 50000, paid: false, paidDate: null, paidAmount: 0 },
+            ],
+            payments: [
+              { id: generateId(), date: addDaysISO(today, -10), amount: 45000, note: 'Anticipo en efectivo' },
+            ],
+          },
+        ];
+        saveData();
+      }
+
+      // Notificaciones Toast
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-red-600 text-white',
+          info: 'bg-slate-800 text-white',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      // Manejo de Modales
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Cerrar modal al hacer clic fuera
+      ['newAgreementModal', 'paymentModal', 'addDateModal', 'confirmModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', e => {
+          if (e.target === modal) closeModal(id);
+        });
+      });
+
+      // Renderizado Principal
+      function render() {
+        const today = getTodayISO();
+        document.getElementById('currentDateLabel').textContent = formatDateES(today);
+
+        // 1. Calcular métricas y recolectar alertas vencidas
+        let totalPendingDebt = 0;
+        let totalCollected = 0;
+        let activeCount = 0;
+        let settledCount = 0;
+        const allOverdueAlerts = [];
+
+        agreements.forEach(ag => {
+          const st = getAgreementStats(ag);
+          totalPendingDebt += st.remaining;
+          totalCollected += st.totalPaid;
+          if (st.isSettled) settledCount++;
+          else activeCount++;
+
+          st.overdueSchedules.forEach(sch => {
+            allOverdueAlerts.push({
+              agreementId: ag.id,
+              scheduleId: sch.id,
+              clientName: ag.clientName,
+              dueDate: sch.dueDate,
+              expectedAmount: sch.expectedAmount,
+              daysLate: diffDays(sch.dueDate, today),
+              remaining: st.remaining,
+            });
+          });
+        });
+
+        // Ordenar alertas por mayor atraso primero
+        allOverdueAlerts.sort((a, b) => b.daysLate - a.daysLate);
+
+        // Actualizar métricas
+        document.getElementById('metricPendingDebt').textContent = formatMoney(totalPendingDebt);
+        document.getElementById('metricTotalCollected').textContent = formatMoney(totalCollected);
+        document.getElementById('metricActiveAgreements').textContent = activeCount;
+        document.getElementById('metricSettledSub').textContent = `${settledCount} saldado${settledCount === 1 ? '' : 's'}`;
+        document.getElementById('metricOverdueCount').textContent = allOverdueAlerts.length;
+
+        // 2. Renderizar Panel de Alertas
+        const alertsSection = document.getElementById('alertsSection');
+        const alertsList = document.getElementById('alertsList');
+        const alertsBadgeCount = document.getElementById('alertsBadgeCount');
+
+        if (allOverdueAlerts.length > 0) {
+          alertsSection.classList.remove('hidden');
+          alertsBadgeCount.textContent = `${allOverdueAlerts.length} vencido${allOverdueAlerts.length === 1 ? '' : 's'}`;
+          alertsList.innerHTML = allOverdueAlerts.map(al => `
+            <div class="bg-white border border-red-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div class="flex items-start gap-3">
+                <span class="mt-0.5 w-2.5 h-2.5 rounded-full bg-red-600 shrink-0 animate-pulse"></span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(al.clientName)}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-red-100 text-red-700">
+                      ${al.daysLate} día${al.daysLate === 1 ? '' : 's'} de atraso
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                    Fecha de compromiso vencida: <strong class="text-red-700">${formatDateES(al.dueDate)}</strong>
+                    ${al.expectedAmount ? ` • Cuota sugerida: <strong>${formatMoney(al.expectedAmount)}</strong>` : ''}
+                    • Saldo deuda: <strong>${formatMoney(al.remaining)}</strong>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-action="open-pay"
+                data-agreement-id="${al.agreementId}"
+                data-schedule-id="${al.scheduleId}"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition"
+              >
+                Registrar Pago
+              </button>
+            </div>
+          `).join('');
+        } else {
+          alertsSection.classList.add('hidden');
+          alertsList.innerHTML = '';
+        }
+
+        // 3. Filtrar y renderizar acuerdos
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = agreements.filter(ag => {
+          const st = getAgreementStats(ag);
+          const matchesText = !q
+            || ag.clientName.toLowerCase().includes(q)
+            || (ag.notes || '').toLowerCase().includes(q);
+          if (!matchesText) return false;
+
+          if (currentFilter === 'overdue') return st.hasOverdue;
+          if (currentFilter === 'ontrack') return !st.isSettled && !st.hasOverdue;
+          if (currentFilter === 'settled') return st.isSettled;
+          return true;
+        });
+
+        const container = document.getElementById('agreementsContainer');
+        const emptyState = document.getElementById('emptyState');
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        container.innerHTML = filtered.map(ag => renderAgreementCard(ag, today)).join('');
+      }
+
+      function renderAgreementCard(ag, today) {
+        const st = getAgreementStats(ag);
+
+        let statusBadge = '';
+        let borderAccent = 'border-slate-200';
+        if (st.isSettled) {
+          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Saldado</span>';
+          borderAccent = 'border-emerald-200';
+        } else if (st.hasOverdue) {
+          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Con Alerta</span>';
+          borderAccent = 'border-red-300';
+        } else {
+          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Al Día</span>';
+        }
+
+        // Ordenar fechas de compromiso cronológicamente
+        const sortedSchedules = [...(ag.schedules || [])].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+        const schedulesHTML = sortedSchedules.length === 0
+          ? '<p class="text-xs text-slate-400 italic py-2">Sin fechas de compromiso cargadas.</p>'
+          : sortedSchedules.map(sch => {
+              const isOverdue = !sch.paid && !st.isSettled && sch.dueDate < today;
+              const daysLate = isOverdue ? diffDays(sch.dueDate, today) : 0;
+
+              let rowBg = 'bg-slate-50 border-slate-200';
+              let badge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">Pendiente</span>';
+
+              if (sch.paid) {
+                rowBg = 'bg-emerald-50/60 border-emerald-200';
+                badge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700">Pagado ${sch.paidAmount ? `(${formatMoney(sch.paidAmount)})` : ''}</span>`;
+              } else if (isOverdue) {
+                rowBg = 'bg-red-50 border-red-200';
+                badge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-600 text-white">Vencido (${daysLate}d)</span>`;
+              }
+
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border ${rowBg}">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-800">${formatDateES(sch.dueDate)}</span>
+                    ${sch.expectedAmount ? `<span class="text-xs text-slate-500">(${formatMoney(sch.expectedAmount)})</span>` : ''}
+                    ${badge}
+                  </div>
+                  ${!sch.paid && !st.isSettled ? `
+                    <button
+                      type="button"
+                      data-action="open-pay"
+                      data-agreement-id="${ag.id}"
+                      data-schedule-id="${sch.id}"
+                      class="px-3 py-1.5 text-xs font-semibold rounded-lg transition ${isOverdue ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}"
+                    >
+                      Marcar Pago
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+
+        // Historial de pagos
+        const paymentsHTML = (ag.payments || []).length === 0
+          ? ''
+          : `
+            <details class="group pt-2 border-t border-slate-100">
+              <summary class="text-xs font-semibold text-slate-600 cursor-pointer select-none flex items-center justify-between hover:text-indigo-600">
+                <span>Historial de pagos (${ag.payments.length})</span>
+                <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="mt-2 space-y-1.5">
+                ${ag.payments.map(p => `
+                  <div class="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 py-2">
+                    <div>
+                      <span class="font-semibold text-slate-700">${formatDateES(p.date)}</span>
+                      ${p.note ? `<span class="text-slate-500"> • ${escapeHTML(p.note)}</span>` : ''}
+                    </div>
+                    <span class="font-bold text-emerald-600">+ ${formatMoney(p.amount)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `;
+
+        return `
+          <article class="bg-white rounded-2xl border ${borderAccent} shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <!-- Cabecera tarjeta -->
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(ag.clientName)}</h3>
+                    ${statusBadge}
+                  </div>
+                  ${ag.notes ? `<p class="text-xs text-slate-500 mt-1">${escapeHTML(ag.notes)}</p>` : ''}
+                </div>
+                <button
+                  type="button"
+                  data-action="delete-agreement"
+                  data-agreement-id="${ag.id}"
+                  title="Eliminar acuerdo"
+                  class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Resumen financiero -->
+              <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Deuda Inicial</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${formatMoney(ag.totalDebt)}</p>
+                </div>
+                <div class="border-x border-slate-200">
+                  <p class="text-[11px] font-medium text-slate-500">Abonado</p>
+                  <p class="text-xs sm:text-sm font-bold text-emerald-600 mt-0.5">${formatMoney(st.totalPaid)}</p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Saldo Pendiente</p>
+                  <p class="text-xs sm:text-sm font-extrabold ${st.isSettled ? 'text-emerald-600' : 'text-indigo-700'} mt-0.5">${formatMoney(st.remaining)}</p>
+                </div>
+              </div>
+
+              <!-- Barra de progreso -->
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-500">Progreso de pago</span>
+                  <span class="font-bold text-slate-700">${st.progress}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${st.isSettled ? 'bg-emerald-500' : st.hasOverdue ? 'bg-red-500' : 'bg-indigo-600'}" style="width: ${st.progress}%"></div>
+                </div>
+              </div>
+
+              <!-- Fechas de compromiso -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fechas de Compromiso</h4>
+                  ${!st.isSettled ? `
+                    <button
+                      type="button"
+                      data-action="open-add-date"
+                      data-agreement-id="${ag.id}"
+                      class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                    >
+                      + Agregar fecha
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="space-y-1.5">
+                  ${schedulesHTML}
+                </div>
+              </div>
+
+              ${paymentsHTML}
+            </div>
+
+            <!-- Botón acción general -->
+            ${!st.isSettled ? `
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+                <button
+                  type="button"
+                  data-action="open-pay"
+                  data-agreement-id="${ag.id}"
+                  data-schedule-id=""
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                  Registrar Abono Libre
+                </button>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }
+
+      // =====================================================================
+      // FORMULARIO: NUEVO ACUERDO
+      // =====================================================================
+      const scheduleRowsContainer = document.getElementById('scheduleRowsContainer');
+
+      function addScheduleRow(dateVal = '', amountVal = '') {
+        const row = document.createElement('div');
+        row.className = 'schedule-row flex items-center gap-2';
+        row.innerHTML = `
+          <input type="date" required value="${dateVal}" class="sch-date flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="number" min="0" step="0.01" value="${amountVal}" placeholder="Monto sugerido ($)" class="sch-amount w-36 sm:w-44 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="button" class="btn-remove-row p-2 text-slate-400 hover:text-red-600 rounded-xl hover:bg-red-50 transition" title="Quitar fecha">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        `;
+        row.querySelector('.btn-remove-row').addEventListener('click', () => {
+          if (scheduleRowsContainer.children.length > 1) {
+            row.remove();
+          } else {
+            showToast('Debe haber al menos una fecha de compromiso.', 'info');
+          }
+        });
+        scheduleRowsContainer.appendChild(row);
+      }
+
+      document.getElementById('btnOpenNewModal').addEventListener('click', () => {
+        document.getElementById('newAgreementForm').reset();
+        const today = getTodayISO();
+        document.getElementById('genStartDate').value = addDaysISO(today, 15);
+        scheduleRowsContainer.innerHTML = '';
+        addScheduleRow(addDaysISO(today, 15), '');
+        openModal('newAgreementModal');
+      });
+
+      document.getElementById('btnAddScheduleRow').addEventListener('click', () => {
+        addScheduleRow('', '');
+      });
+
+      document.getElementById('btnGenerateDates').addEventListener('click', () => {
+        const startDate = document.getElementById('genStartDate').value || getTodayISO();
+        const count = Math.max(1, Math.min(36, parseInt(document.getElementById('genInstallments').value, 10) || 1));
+        const totalDebt = parseFloat(document.getElementById('totalDebt').value) || 0;
+        const perInstallment = totalDebt > 0 ? Math.round((totalDebt / count) * 100) / 100 : '';
+
+        scheduleRowsContainer.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          addScheduleRow(addMonthsISO(startDate, i), perInstallment);
+        }
+        showToast(`Se generaron ${count} fechas mensuales.`, 'info');
+      });
+
+      document.getElementById('newAgreementForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const clientName = document.getElementById('clientName').value.trim();
+        const totalDebt = parseFloat(document.getElementById('totalDebt').value);
+        const notes = document.getElementById('agreementNotes').value.trim();
+
+        if (!clientName || isNaN(totalDebt) || totalDebt <= 0) {
+          showToast('Completa el nombre del cliente y un monto válido.', 'error');
+          return;
+        }
+
+        const schedules = [];
+        scheduleRowsContainer.querySelectorAll('.schedule-row').forEach(row => {
+          const dueDate = row.querySelector('.sch-date').value;
+          const expectedAmount = parseFloat(row.querySelector('.sch-amount').value) || 0;
+          if (dueDate) {
+            schedules.push({
+              id: generateId(),
+              dueDate,
+              expectedAmount,
+              paid: false,
+              paidDate: null,
+              paidAmount: 0,
+            });
+          }
+        });
+
+        if (schedules.length === 0) {
+          showToast('Agrega al menos una fecha de compromiso.', 'error');
+          return;
+        }
+
+        agreements.unshift({
+          id: generateId(),
+          clientName,
+          totalDebt,
+          notes,
+          createdAt: getTodayISO(),
+          schedules,
+          payments: [],
+        });
+
+        saveData();
+        closeModal('newAgreementModal');
+        render();
+        showToast(`Acuerdo creado para ${clientName}.`, 'success');
+      });
+
+      // =====================================================================
+      // FORMULARIO: REGISTRAR PAGO MANUAL
+      // =====================================================================
+      function openPaymentModal(agreementId, scheduleId = '') {
+        const ag = agreements.find(a => a.id === agreementId);
+        if (!ag) return;
+
+        const st = getAgreementStats(ag);
+        const sch = scheduleId ? ag.schedules.find(s => s.id === scheduleId) : null;
+
+        document.getElementById('payAgreementId').value = ag.id;
+        document.getElementById('payScheduleId').value = sch ? sch.id : '';
+        document.getElementById('payModalSubtitle').textContent = ag.clientName;
+        document.getElementById('payCurrentBalance').textContent = formatMoney(st.remaining);
+        document.getElementById('payDate').value = getTodayISO();
+        document.getElementById('payNote').value = '';
+
+        const infoBox = document.getElementById('payScheduleInfoBox');
+        if (sch) {
+          infoBox.classList.remove('hidden');
+          document.getElementById('payScheduleDateLabel').textContent = formatDateES(sch.dueDate);
+          const suggested = sch.expectedAmount > 0 ? Math.min(sch.expectedAmount, st.remaining) : st.remaining;
+          document.getElementById('payAmount').value = suggested;
+        } else {
+          infoBox.classList.add('hidden');
+          document.getElementById('payAmount').value = st.remaining;
+        }
+
+        openModal('paymentModal');
+      }
+
+      document.getElementById('paymentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const agreementId = document.getElementById('payAgreementId').value;
+        const scheduleId = document.getElementById('payScheduleId').value;
+        const amount = parseFloat(document.getElementById('payAmount').value);
+        const date = document.getElementById('payDate').value || getTodayISO();
+        const note = document.getElementById('payNote').value.trim();
+
+        if (isNaN(amount) || amount <= 0) {
+          showToast('Ingresa un monto abonado mayor a 0.', 'error');
+          return;
+        }
+
+        const ag = agreements.find(a => a.id === agreementId);
+        if (!ag) return;
+
+        // Registrar el pago en el historial (esto descuenta automáticamente del saldo)
+        ag.payments.unshift({
+          id: generateId(),
+          date,
+          amount,
+          note: note || (scheduleId ? 'Pago de cuota comprometida' : 'Abono manual'),
+        });
+
+        // Si corresponde a una fecha de compromiso específica, marcarla como pagada
+        if (scheduleId) {
+          const sch = ag.schedules.find(s => s.id === scheduleId);
+          if (sch) {
+            sch.paid = true;
+            sch.paidDate = date;
+            sch.paidAmount = amount;
+          }
+        }
+
+        saveData();
+        closeModal('paymentModal');
+        render();
+
+        const updatedStats = getAgreementStats(ag);
+        if (updatedStats.isSettled) {
+          showToast(`¡Deuda saldada! ${ag.clientName} completó el pago total.`, 'success');
+        } else {
+          showToast(`Pago de ${formatMoney(amount)} registrado. Nuevo saldo: ${formatMoney(updatedStats.remaining)}.`, 'success');
+        }
+      });
+
+      // =====================================================================
+      // FORMULARIO: AGREGAR FECHA A ACUERDO EXISTENTE
+      // =====================================================================
+      function openAddDateModal(agreementId) {
+        const ag = agreements.find(a => a.id === agreementId);
+        if (!ag) return;
+        document.getElementById('addDateAgreementId').value = ag.id;
+        document.getElementById('addDateSubtitle').textContent = ag.clientName;
+        document.getElementById('newDueDate').value = addDaysISO(getTodayISO(), 15);
+        document.getElementById('newDueAmount').value = '';
+        openModal('addDateModal');
+      }
+
+      document.getElementById('addDateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const agreementId = document.getElementById('addDateAgreementId').value;
+        const dueDate = document.getElementById('newDueDate').value;
+        const expectedAmount = parseFloat(document.getElementById('newDueAmount').value) || 0;
+
+        const ag = agreements.find(a => a.id === agreementId);
+        if (!ag || !dueDate) return;
+
+        ag.schedules.push({
+          id: generateId(),
+          dueDate,
+          expectedAmount,
+          paid: false,
+          paidDate: null,
+          paidAmount: 0,
+        });
+
+        saveData();
+        closeModal('addDateModal');
+        render();
+        showToast('Nueva fecha de compromiso agregada.', 'success');
+      });
+
+      // =====================================================================
+      // ELIMINAR ACUERDO
+      // =====================================================================
+      function askDeleteAgreement(agreementId) {
+        const ag = agreements.find(a => a.id === agreementId);
+        if (!ag) return;
+        pendingDeleteId = agreementId;
+        document.getElementById('confirmMessage').textContent = `Se eliminará el acuerdo de "${ag.clientName}" y todo su historial de pagos.`;
+        openModal('confirmModal');
+      }
+
+      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        agreements = agreements.filter(a => a.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        saveData();
+        closeModal('confirmModal');
+        render();
+        showToast('Acuerdo eliminado.', 'info');
+      });
+
+      // =====================================================================
+      // DELEGACIÓN DE EVENTOS EN TARJETAS Y ALERTAS
+      // =====================================================================
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const agreementId = btn.dataset.agreementId;
+
+        if (action === 'open-pay') {
+          openPaymentModal(agreementId, btn.dataset.scheduleId || '');
+        } else if (action === 'open-add-date') {
+          openAddDateModal(agreementId);
+        } else if (action === 'delete-agreement') {
+          askDeleteAgreement(agreementId);
+        }
+      });
+
+      // =====================================================================
+      // BÚSQUEDA Y FILTROS
+      // =====================================================================
+      document.getElementById('searchInput').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        render();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-indigo-600', 'text-white');
+            b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+          });
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+          btn.classList.add('bg-indigo-600', 'text-white');
+          render();
+        });
+      });
+
+      // =====================================================================
+      // EXPORTAR / IMPORTAR RESPALDO JSON
+      // =====================================================================
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(agreements, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `respaldo-acuerdos-multas-${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON descargado.', 'success');
+      });
+
+      document.getElementById('inputImport').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+            agreements = parsed;
+            saveData();
+            render();
+            showToast('Respaldo importado correctamente.', 'success');
+          } catch (err) {
+            showToast('El archivo JSON no tiene un formato válido.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Inicialización
+      loadData();
+      render();
+    })();
+  </script>
+</body>
+</html>
