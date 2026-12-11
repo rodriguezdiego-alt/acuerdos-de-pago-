@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión de Acuerdos de Pago de Multas</title>
+  <title>Acuerdos de Pago de Multas</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -24,60 +24,43 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Barra de navegación superior -->
+  <!-- HEADER SUPERIOR -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-          <!-- Icono Documento/Escudo -->
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Acuerdos de Pago</h1>
-          <p class="text-xs text-slate-500">Control de multas, cuotas y alertas de vencimiento</p>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Acuerdos de Pago de Multas</h1>
+          <p class="text-xs text-slate-500">Control de deudas, fechas de compromiso, alertas y abonos</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- Indicador de estado de sincronización con Google Sheets -->
-        <span id="syncStatusIndicator" class="hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-slate-100 text-slate-600"></span>
+        <!-- Indicador de sincronización -->
+        <span id="syncStatusBadge" class="hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-slate-100 text-slate-600"></span>
 
-        <!-- Botón Conectar / Estado Google Sheet -->
-        <button id="btnOpenSheetsModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-xl transition">
+        <!-- Botón Google Sheet -->
+        <button type="button" data-action="open-sheets-modal" id="btnSheetsHeader" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span id="btnSheetsLabel">Conectar Google Sheet</span>
+          <span id="btnSheetsHeaderLabel">Conectar Google Sheet</span>
         </button>
 
-        <!-- Botón Sincronizar Ahora (visible cuando hay URL configurada) -->
-        <button id="btnSyncNow" type="button" title="Sincronizar ahora con Google Sheets" class="hidden items-center justify-center p-2 text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:text-indigo-600 transition">
-          <svg id="syncNowIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
-
-        <!-- Botón Exportar JSON -->
-        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+        <!-- Botón Respaldo JSON -->
+        <button type="button" data-action="open-backup-modal" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
           </svg>
-          <span>Exportar</span>
+          <span>Respaldo</span>
         </button>
 
-        <!-- Botón Importar JSON -->
-        <label for="inputImport" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span>Importar</span>
-          <input id="inputImport" type="file" accept=".json" class="hidden" />
-        </label>
-
-        <!-- Botón Nuevo Acuerdo -->
-        <button id="btnOpenNewModal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+        <!-- Botón + Nuevo Acuerdo -->
+        <button type="button" data-action="open-new-agreement" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -87,10 +70,10 @@
     </div>
   </header>
 
-  <!-- Contenido Principal -->
+  <!-- CONTENIDO PRINCIPAL -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
-    <!-- 1. PANEL DE ALERTAS DE PAGOS VENCIDOS -->
+    <!-- BANNER DE ALERTAS AUTOMÁTICAS -->
     <section id="alertsSection" class="hidden">
       <div class="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
@@ -101,82 +84,75 @@
               </svg>
             </span>
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-red-900">Alertas de Pagos Vencidos</h2>
-              <p class="text-xs sm:text-sm text-red-700">Clientes con fechas de compromiso incumplidas que aún no registran pago.</p>
+              <h2 class="text-base sm:text-lg font-bold text-red-900">Alertas de Compromisos Vencidos</h2>
+              <p class="text-xs sm:text-sm text-red-700">Clientes con fechas de pago incumplidas que aún tienen saldo pendiente.</p>
             </div>
           </div>
           <span id="alertsBadgeCount" class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">
             0 vencidos
           </span>
         </div>
-
-        <!-- Lista de alertas -->
         <div id="alertsList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- 2. DASHBOARD DE MÉTRICAS -->
+    <!-- TARJETAS DE RESUMEN (KPIs) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Total Deuda Pendiente -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Deuda Pendiente</p>
-          <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Deuda Total Acordada</p>
+          <span class="p-2 rounded-xl bg-slate-100 text-slate-600">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
             </svg>
           </span>
         </div>
-        <p id="metricPendingDebt" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">$0</p>
-        <p class="mt-1 text-xs text-slate-500">Saldo total por cobrar</p>
+        <p id="kpiTotalAgreed" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">$0</p>
+        <p id="kpiAgreementsCount" class="mt-1 text-xs text-slate-500">0 acuerdos registrados</p>
       </div>
 
-      <!-- Total Cobrado -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Cobrado</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Abonado</p>
           <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </span>
         </div>
-        <p id="metricTotalCollected" class="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-600">$0</p>
-        <p class="mt-1 text-xs text-slate-500">Suma de pagos registrados</p>
+        <p id="kpiTotalPaid" class="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-600">$0</p>
+        <p class="mt-1 text-xs text-slate-500">Suma de pagos ingresados</p>
       </div>
 
-      <!-- Acuerdos Activos -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Acuerdos Activos</p>
-          <span class="p-2 rounded-xl bg-blue-50 text-blue-600">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo Pendiente Total</p>
+          <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </span>
         </div>
-        <p id="metricActiveAgreements" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
-        <p id="metricSettledSub" class="mt-1 text-xs text-slate-500">0 saldados</p>
+        <p id="kpiTotalPending" class="mt-3 text-2xl sm:text-3xl font-extrabold text-indigo-600">$0</p>
+        <p class="mt-1 text-xs text-slate-500">Restante por cobrar</p>
       </div>
 
-      <!-- Alertas Vencidas -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alertas Vencidas</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Compromisos Vencidos</p>
           <span class="p-2 rounded-xl bg-red-50 text-red-600">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </span>
         </div>
-        <p id="metricOverdueCount" class="mt-3 text-2xl sm:text-3xl font-extrabold text-red-600">0</p>
-        <p class="mt-1 text-xs text-slate-500">Compromisos sin pagar</p>
+        <p id="kpiOverdueCount" class="mt-3 text-2xl sm:text-3xl font-extrabold text-red-600">0</p>
+        <p class="mt-1 text-xs text-slate-500">Fechas sin pago registrado</p>
       </div>
     </section>
 
-    <!-- 3. BARRA DE BÚSQUEDA Y FILTROS -->
+    <!-- BUSCADOR Y FILTROS -->
     <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      <!-- Buscador -->
       <div class="relative flex-1">
         <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -184,47 +160,237 @@
         <input
           id="searchInput"
           type="text"
-          placeholder="Buscar por nombre de cliente, patente o acta..."
+          placeholder="Buscar por nombre de cliente o texto en notas..."
           class="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
         />
       </div>
 
-      <!-- Filtros -->
-      <div id="filterButtons" class="flex items-center gap-1.5 flex-wrap">
-        <button data-filter="all" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-indigo-600 text-white">Todos</button>
-        <button data-filter="overdue" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Vencidos</button>
-        <button data-filter="ontrack" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Al Día</button>
-        <button data-filter="settled" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">Pagados</button>
+      <div id="filterBar" class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" data-action="set-filter" data-id="all" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-indigo-600 text-white cursor-pointer">Todos</button>
+        <button type="button" data-action="set-filter" data-id="overdue" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Vencidos</button>
+        <button type="button" data-action="set-filter" data-id="ontrack" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Al Día</button>
+        <button type="button" data-action="set-filter" data-id="settled" class="filter-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Pagados</button>
       </div>
     </section>
 
-    <!-- 4. LISTADO DE ACUERDOS -->
-    <section id="agreementsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
+    <!-- LISTADO DE TARJETAS DE ACUERDOS -->
+    <section id="agreementsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></section>
 
-    <!-- Estado Vacío -->
+    <!-- ESTADO VACÍO -->
     <section id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
       <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       </div>
-      <h3 class="text-base font-bold text-slate-800">No se encontraron acuerdos</h3>
-      <p class="text-sm text-slate-500 mt-1">Prueba cambiando el filtro de búsqueda o crea un nuevo acuerdo de pago.</p>
+      <h3 class="text-base font-bold text-slate-800">No hay acuerdos para mostrar</h3>
+      <p class="text-sm text-slate-500 mt-1">Cambiá el filtro de búsqueda o creá un nuevo acuerdo desde el botón superior.</p>
     </section>
   </main>
 
-  <!-- Pie de página -->
+  <!-- FOOTER -->
   <footer class="border-t border-slate-200 bg-white py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>Los datos se guardan automáticamente en este navegador (LocalStorage).</p>
-      <p>Fecha actual del sistema: <span id="currentDateLabel" class="font-semibold text-slate-700"></span></p>
+      <p>Almacenamiento local seguro activo + sincronización opcional con Google Sheets.</p>
+      <p>Fecha de hoy: <span id="footerTodayDate" class="font-semibold text-slate-700"></span></p>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 1: CREAR / EDITAR ACUERDO -->
+  <!-- ===================================================================== -->
+  <div id="agreementModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl my-auto overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="agreementModalTitle" class="text-lg font-bold text-slate-900">Nuevo Acuerdo de Pago</h3>
+          <p class="text-xs text-slate-500">Completá los datos del cliente, la deuda y sus fechas de compromiso.</p>
+        </div>
+        <button type="button" data-action="close-modal" data-id="agreementModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="agreementForm" class="p-6 space-y-4">
+        <input type="hidden" id="formAgreementId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="formClientName" class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre del Cliente *</label>
+            <input id="formClientName" type="text" required placeholder="Ej: Juan Pérez" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="formTotalDebt" class="block text-xs font-semibold text-slate-700 mb-1.5">Deuda Total ($) *</label>
+            <input id="formTotalDebt" type="number" min="1" step="0.01" required placeholder="Ej: 150000" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="formNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notas / Observaciones Importantes</label>
+          <textarea id="formNotes" rows="3" placeholder="Ej: Patente AB123CD, N° de Reserva, Acta de infracción, condiciones especiales..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Fechas de Compromiso *</label>
+            <button type="button" data-action="add-modal-date-row" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Agregar fecha
+            </button>
+          </div>
+          <div id="modalDatesList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" data-action="close-modal" data-id="agreementModal" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
+            Guardar Acuerdo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: REGISTRAR / EDITAR ABONO -->
+  <!-- ===================================================================== -->
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md my-auto overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="paymentModalTitle" class="text-lg font-bold text-slate-900">Registrar Pago</h3>
+          <p id="paymentModalSubtitle" class="text-xs text-slate-500">Cliente</p>
+        </div>
+        <button type="button" data-action="close-modal" data-id="paymentModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="paymentForm" class="p-6 space-y-4">
+        <input type="hidden" id="payFormAgreementId" />
+        <input type="hidden" id="payFormScheduleId" />
+        <input type="hidden" id="payFormEditAbonoId" />
+
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-semibold text-indigo-800">Saldo pendiente actual:</span>
+          <span id="payModalCurrentPending" class="text-base font-extrabold text-indigo-700">$0</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="payFormAmount" class="text-xs font-semibold text-slate-700">Monto a abonar ($) *</label>
+            <button type="button" data-action="fill-full-balance" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              Saldo total
+            </button>
+          </div>
+          <input id="payFormAmount" type="number" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="payFormDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha del pago *</label>
+          <input id="payFormDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="payFormNote" class="block text-xs font-semibold text-slate-700 mb-1.5">Nota del abono (opcional)</label>
+          <input id="payFormNote" type="text" placeholder="Ej: Transferencia bancaria, Efectivo, Comprobante #..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="payMarkScheduleWrapper" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="payMarkScheduleCheckbox" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs font-medium text-emerald-900">
+              Dar por cumplida la fecha del <strong id="payScheduleTargetLabel"></strong>
+            </span>
+          </label>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" data-action="close-modal" data-id="paymentModal" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition cursor-pointer">
+            Confirmar Pago
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: AGREGAR FECHA RÁPIDA -->
+  <!-- ===================================================================== -->
+  <div id="quickDateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm my-auto overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Agregar Fecha de Compromiso</h3>
+          <p id="quickDateSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" data-action="close-modal" data-id="quickDateModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="quickDateForm" class="p-6 space-y-4">
+        <input type="hidden" id="quickDateAgreementId" />
+        <div>
+          <label for="quickDateInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Nueva fecha pactada *</label>
+          <input id="quickDateInput" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-action="close-modal" data-id="quickDateModal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
+            Agregar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMACIÓN (ELIMINAR ACUERDO O ABONO) -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar eliminación</h3>
+          <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600 mt-1">¿Estás seguro de que querés continuar?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-action="close-modal" data-id="confirmModal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" data-action="execute-confirm" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-sm transition cursor-pointer">
+          Sí, eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 5: CONFIGURACIÓN DE GOOGLE SHEETS -->
   <!-- ===================================================================== -->
-  <div id="sheetsConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+  <div id="sheetsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg my-auto overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -234,11 +400,11 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Configuración de Google Sheets</h3>
-            <p class="text-xs text-slate-500">Sincronización automática en tiempo real con tu planilla</p>
+            <h3 class="text-lg font-bold text-slate-900">Sincronizar con Google Sheets</h3>
+            <p class="text-xs text-slate-500">Guardado automático en tu planilla de Google</p>
           </div>
         </div>
-        <button type="button" data-close-modal="sheetsConfigModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+        <button type="button" data-action="close-modal" data-id="sheetsModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -247,9 +413,9 @@
 
       <div class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">URL de la Aplicación Web (Apps Script) *</label>
+          <label for="sheetsUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL de Google Apps Script (Web App)</label>
           <input
-            id="sheetsWebhookUrlInput"
+            id="sheetsUrlInput"
             type="url"
             placeholder="https://script.google.com/macros/s/.../exec"
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -259,32 +425,70 @@
           </p>
         </div>
 
-        <!-- Caja de conflicto / elección de origen de datos -->
-        <div id="sheetsConflictBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
-          <div class="text-xs text-amber-900">
-            <p class="font-bold">Se encontraron datos distintos entre la app y Google Sheets:</p>
-            <p id="sheetsConflictSummary" class="mt-1 text-amber-800"></p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button id="btnLoadFromSheets" type="button" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-white border border-indigo-300 hover:bg-indigo-50 rounded-xl transition">
-              Cargar datos desde Google Sheets
-            </button>
-            <button id="btnPushToSheets" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">
-              Subir mis datos actuales a Google Sheets
-            </button>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" data-action="sheets-save-and-sync" id="btnSheetsSaveSync" class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition cursor-pointer">
+            Guardar y Sincronizar
+          </button>
+          <button type="button" data-action="sheets-pull" id="btnSheetsPull" class="w-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-xl transition cursor-pointer">
+            Traer desde Sheet
+          </button>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <button id="btnDisconnectSheets" type="button" class="hidden px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition">
-            Desvincular Google Sheet
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <button type="button" data-action="sheets-disconnect" id="btnSheetsDisconnect" class="hidden px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition cursor-pointer">
+            Desconectar
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" data-close-modal="sheetsConfigModal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+          <button type="button" data-action="close-modal" data-id="sheetsModal" class="ml-auto px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: RESPALDO JSON (EXPORTAR / IMPORTAR) -->
+  <!-- ===================================================================== -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg my-auto overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Respaldo de Datos (JSON)</h3>
+          <p class="text-xs text-slate-500">Descargá una copia de seguridad o restaurá desde un archivo o texto.</p>
+        </div>
+        <button type="button" data-action="close-modal" data-id="backupModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-slate-800">Exportar copia de seguridad</p>
+            <p class="text-xs text-slate-500">Descarga todos los acuerdos y abonos en un archivo .json</p>
+          </div>
+          <button type="button" data-action="export-json" class="shrink-0 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
+            Descargar .JSON
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="backupJsonTextarea" class="text-xs font-semibold text-slate-700">Restaurar respaldo (cargar archivo o pegar JSON)</label>
+            <label for="backupFileInput" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              Seleccionar archivo .json
+              <input id="backupFileInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <textarea id="backupJsonTextarea" rows="4" placeholder="Pegá aquí el contenido JSON de tu respaldo..." class="w-full px-3.5 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" data-action="close-modal" data-id="backupModal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer">
               Cerrar
             </button>
-            <button id="btnTestAndSaveSheets" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
-              Probar y Guardar Conexión
+            <button type="button" data-action="import-json-text" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition cursor-pointer">
+              Restaurar Respaldo
             </button>
           </div>
         </div>
@@ -292,56 +496,57 @@
     </div>
   </div>
 
-  <!-- Contenedor de Notificaciones Toast -->
+  <!-- TOASTS -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA DE LA APLICACIÓN -->
+  <!-- JAVASCRIPT PRINCIPAL CON SAFESTORAGE Y DELEGACIÓN DE EVENTOS -->
   <!-- ===================================================================== -->
   <script>
     (() => {
-      const STORAGE_KEY = 'acuerdos_multas_v1';
-      const SHEETS_URL_KEY = 'acuerdos_multas_sheets_url_v1';
+      // 1. Wrapper safeStorage con respaldo automático en memoria
+      const memoryFallback = {};
+      const safeStorage = {
+        getItem(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+          }
+        },
+        setItem(key, value) {
+          memoryFallback[key] = String(value);
+          try {
+            window.localStorage.setItem(key, String(value));
+          } catch (e) {
+            // Respaldo en memoria ya guardado
+          }
+        },
+        removeItem(key) {
+          delete memoryFallback[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            // Ignorar en entornos restrictivos
+          }
+        }
+      };
 
-      // Estado global
+      const STORAGE_KEY = 'acuerdos_multas_v2';
+      const SHEETS_URL_KEY = 'acuerdos_multas_sheets_url_v2';
+
+      // Estado de la aplicación
       let agreements = [];
       let sheetsUrl = '';
-      let pendingRemoteAgreements = null;
       let currentFilter = 'all';
       let searchQuery = '';
-      let pendingDeleteId = null;
+      let pendingConfirmAction = null;
 
-      // Normaliza acuerdos al esquema limpio:
-      // { id, cliente, deudaInicial, notas, fechas: [{ id, fecha, pagada, fechaPago, montoPagado }], abonos: [{ id, fecha, monto, nota }], creadoEn }
-      function normalizeAgreement(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        const fechasRaw = Array.isArray(raw.fechas) ? raw.fechas : (Array.isArray(raw.schedules) ? raw.schedules : []);
-        const abonosRaw = Array.isArray(raw.abonos) ? raw.abonos : (Array.isArray(raw.payments) ? raw.payments : []);
-
-        return {
-          id: raw.id || generateId(),
-          cliente: String(raw.cliente ?? raw.clientName ?? '').trim(),
-          deudaInicial: Number(raw.deudaInicial ?? raw.totalDebt ?? 0),
-          notas: String(raw.notas ?? raw.notes ?? '').trim(),
-          creadoEn: raw.creadoEn ?? raw.createdAt ?? getTodayISO(),
-          fechas: fechasRaw.map(f => ({
-            id: f.id || generateId(),
-            fecha: f.fecha ?? f.dueDate ?? '',
-            pagada: Boolean(f.pagada ?? f.paid ?? false),
-            fechaPago: f.fechaPago ?? f.paidDate ?? null,
-            montoPagado: Number(f.montoPagado ?? f.paidAmount ?? 0),
-            montoSugerido: Number(f.montoSugerido ?? f.expectedAmount ?? 0),
-          })),
-          abonos: abonosRaw.map(a => ({
-            id: a.id || generateId(),
-            fecha: a.fecha ?? a.date ?? getTodayISO(),
-            monto: Number(a.monto ?? a.amount ?? 0),
-            nota: String(a.nota ?? a.note ?? '').trim(),
-          })),
-        };
+      // Utilidades generales
+      function generateId() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       }
 
-      // Utilidades de fechas (formato YYYY-MM-DD local para evitar desfases UTC)
       function getTodayISO() {
         const now = new Date();
         const y = now.getFullYear();
@@ -353,34 +558,20 @@
       function addDaysISO(baseISO, days) {
         const [y, m, d] = baseISO.split('-').map(Number);
         const dt = new Date(y, m - 1, d + days);
-        const ny = dt.getFullYear();
-        const nm = String(dt.getMonth() + 1).padStart(2, '0');
-        const nd = String(dt.getDate()).padStart(2, '0');
-        return `${ny}-${nm}-${nd}`;
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
 
-      function addMonthsISO(baseISO, months) {
-        const [y, m, d] = baseISO.split('-').map(Number);
-        const dt = new Date(y, m - 1 + months, d);
-        const ny = dt.getFullYear();
-        const nm = String(dt.getMonth() + 1).padStart(2, '0');
-        const nd = String(dt.getDate()).padStart(2, '0');
-        return `${ny}-${nm}-${nd}`;
-      }
-
-      function diffDays(dateISOA, dateISOB) {
-        const [y1, m1, d1] = dateISOA.split('-').map(Number);
-        const [y2, m2, d2] = dateISOB.split('-').map(Number);
-        const utc1 = Date.UTC(y1, m1 - 1, d1);
-        const utc2 = Date.UTC(y2, m2 - 1, d2);
-        return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
+      function diffDays(isoStart, isoEnd) {
+        const [y1, m1, d1] = isoStart.split('-').map(Number);
+        const [y2, m2, d2] = isoEnd.split('-').map(Number);
+        return Math.floor((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / (1000 * 60 * 60 * 24));
       }
 
       function formatDateES(isoStr) {
-        if (!isoStr) return '-';
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '-';
         const [y, m, d] = isoStr.split('-').map(Number);
-        const dt = new Date(y, m - 1, d);
-        return dt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+        const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        return `${d} de ${months[m - 1]} de ${y}`;
       }
 
       function formatMoney(amount) {
@@ -389,11 +580,7 @@
           currency: 'ARS',
           minimumFractionDigits: 0,
           maximumFractionDigits: 2,
-        }).format(amount || 0);
-      }
-
-      function generateId() {
-        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }).format(Number(amount) || 0);
       }
 
       function escapeHTML(str) {
@@ -404,259 +591,73 @@
           .replace(/"/g, '&quot;');
       }
 
-      // Cálculos derivados de un acuerdo
-      function getAgreementStats(agreement) {
-        const today = getTodayISO();
-        const totalPaid = (agreement.abonos || []).reduce((sum, p) => sum + Number(p.monto || 0), 0);
-        const remaining = Math.max(0, Number(agreement.deudaInicial) - totalPaid);
-        const isSettled = remaining <= 0.009;
-        const progress = agreement.deudaInicial > 0
-          ? Math.min(100, Math.round((totalPaid / agreement.deudaInicial) * 100))
-          : 100;
-
-        const overdueSchedules = isSettled
-          ? []
-          : (agreement.fechas || []).filter(s => !s.pagada && s.fecha < today);
+      // Normalización de estructura de acuerdo
+      function normalizeAgreement(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const fechasRaw = Array.isArray(raw.fechas) ? raw.fechas : (Array.isArray(raw.schedules) ? raw.schedules : []);
+        const abonosRaw = Array.isArray(raw.abonos) ? raw.abonos : (Array.isArray(raw.payments) ? raw.payments : []);
 
         return {
-          totalPaid,
-          remaining,
-          isSettled,
-          progress,
-          overdueSchedules,
-          hasOverdue: overdueSchedules.length > 0,
+          id: raw.id || generateId(),
+          cliente: String(raw.cliente ?? raw.clientName ?? '').trim(),
+          deudaInicial: Math.max(0, Number(raw.deudaInicial ?? raw.totalDebt ?? 0)),
+          notas: String(raw.notas ?? raw.notes ?? '').trim(),
+          creadoEn: raw.creadoEn ?? raw.createdAt ?? getTodayISO(),
+          fechas: fechasRaw
+            .map(f => ({
+              id: f.id || generateId(),
+              fecha: String(f.fecha ?? f.dueDate ?? '').trim(),
+              pagada: Boolean(f.pagada ?? f.paid ?? false),
+              fechaPago: f.fechaPago ?? f.paidDate ?? null,
+            }))
+            .filter(f => f.fecha),
+          abonos: abonosRaw
+            .map(a => ({
+              id: a.id || generateId(),
+              fecha: String(a.fecha ?? a.date ?? getTodayISO()).trim(),
+              monto: Math.max(0, Number(a.monto ?? a.amount ?? 0)),
+              nota: String(a.nota ?? a.note ?? '').trim(),
+            }))
+            .filter(a => a.monto > 0),
         };
       }
 
-      // Indicador visual de sincronización en el header
-      function setSyncStatus(state, customText) {
-        const el = document.getElementById('syncStatusIndicator');
-        if (!el) return;
-        if (!sheetsUrl || state === 'idle') {
-          el.classList.add('hidden');
-          el.classList.remove('inline-flex');
-          return;
-        }
-        el.classList.remove('hidden', 'bg-slate-100', 'text-slate-600', 'bg-emerald-50', 'text-emerald-700', 'bg-red-50', 'text-red-700');
-        el.classList.add('inline-flex');
-
-        if (state === 'saving') {
-          el.classList.add('bg-slate-100', 'text-slate-600');
-          el.textContent = customText || 'Guardando en Sheets...';
-        } else if (state === 'saved') {
-          el.classList.add('bg-emerald-50', 'text-emerald-700');
-          el.textContent = customText || 'Guardado en Sheets ✓';
-        } else if (state === 'error') {
-          el.classList.add('bg-red-50', 'text-red-700');
-          el.textContent = customText || 'Error al sincronizar';
-        }
-      }
-
-      function updateSheetsHeaderUI() {
-        const btn = document.getElementById('btnOpenSheetsModal');
-        const label = document.getElementById('btnSheetsLabel');
-        const syncBtn = document.getElementById('btnSyncNow');
-
-        if (sheetsUrl) {
-          label.textContent = 'Google Sheet Conectado';
-          btn.classList.remove('bg-emerald-50', 'border-emerald-200');
-          btn.classList.add('bg-emerald-100', 'border-emerald-300');
-          syncBtn.classList.remove('hidden');
-          syncBtn.classList.add('inline-flex');
-        } else {
-          label.textContent = 'Conectar Google Sheet';
-          btn.classList.add('bg-emerald-50', 'border-emerald-200');
-          btn.classList.remove('bg-emerald-100', 'border-emerald-300');
-          syncBtn.classList.add('hidden');
-          syncBtn.classList.remove('inline-flex');
-          setSyncStatus('idle');
-        }
-      }
-
-      // Envía el estado completo a Google Sheets (POST con text/plain para evitar CORS preflight)
-      async function pushToGoogleSheets(silent = false) {
-        if (!sheetsUrl) return true;
-        setSyncStatus('saving', 'Guardando en Sheets...');
-        try {
-          const response = await fetch(sheetsUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'sync',
-              acuerdos: agreements,
-            }),
-          });
-          const data = await response.json();
-          if (data && data.status === 'ok') {
-            setSyncStatus('saved', 'Guardado en Sheets ✓');
-            if (!silent) showToast('Sincronizado con Google Sheets.', 'success');
-            return true;
-          }
-          throw new Error((data && data.message) || 'Respuesta inválida del servidor');
-        } catch (err) {
-          console.error('Error enviando a Sheets:', err);
-          setSyncStatus('error', 'Error al sincronizar');
-          if (!silent) showToast('Error al sincronizar con Google Sheets.', 'error');
-          return false;
-        }
-      }
-
-      // Lee los acuerdos desde Google Sheets (GET ?action=get)
-      async function pullFromGoogleSheets(urlToFetch = sheetsUrl, applyDirectly = true) {
-        if (!urlToFetch) return null;
-        const sep = urlToFetch.includes('?') ? '&' : '?';
-        const res = await fetch(`${urlToFetch}${sep}action=get`, { method: 'GET' });
-        const data = await res.json();
-        if (!data || data.status !== 'ok' || !Array.isArray(data.acuerdos)) {
-          throw new Error((data && data.message) || 'No se pudo leer la planilla');
-        }
-        const normalized = data.acuerdos.map(normalizeAgreement).filter(Boolean);
-        if (applyDirectly) {
-          agreements = normalized;
-          saveLocalOnly();
-          render();
-          setSyncStatus('saved', 'Guardado en Sheets ✓');
-        }
-        return normalized;
-      }
-
-      // Persistencia en localStorage + disparo automático a Google Sheets
-      function saveLocalOnly() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(agreements));
-        } catch (err) {
-          showToast('No se pudo guardar en el navegador.', 'error');
-        }
-      }
-
-      function saveData() {
-        saveLocalOnly();
-        if (sheetsUrl) {
-          pushToGoogleSheets(true);
-        }
-      }
-
-      function loadData() {
-        sheetsUrl = localStorage.getItem(SHEETS_URL_KEY) || '';
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('acuerdosMultas');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              agreements = parsed.map(normalizeAgreement).filter(Boolean);
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Error leyendo localStorage:', err);
-        }
-
-        // Datos iniciales de ejemplo (solo si no hay nada guardado ni Sheet conectado)
+      // Cálculos de estado financiero y vencimientos de cada acuerdo
+      function getStats(ag) {
         const today = getTodayISO();
-        agreements = [
-          normalizeAgreement({
-            id: generateId(),
-            cliente: 'Martín Fernández',
-            deudaInicial: 180000,
-            notas: 'Patente AE492KL • Acta #90412 (Exceso de velocidad)',
-            creadoEn: addDaysISO(today, -35),
-            fechas: [
-              { id: generateId(), fecha: addDaysISO(today, -30), montoSugerido: 60000, pagada: true, fechaPago: addDaysISO(today, -30), montoPagado: 60000 },
-              { id: generateId(), fecha: addDaysISO(today, -4), montoSugerido: 60000, pagada: false, fechaPago: null, montoPagado: 0 },
-              { id: generateId(), fecha: addDaysISO(today, 26), montoSugerido: 60000, pagada: false, fechaPago: null, montoPagado: 0 },
-            ],
-            abonos: [
-              { id: generateId(), fecha: addDaysISO(today, -30), monto: 60000, nota: 'Pago cuota 1 - Transferencia' },
-            ],
-          }),
-          normalizeAgreement({
-            id: generateId(),
-            cliente: 'Lucía Morales',
-            deudaInicial: 95000,
-            notas: 'Patente AC118TR • Acta #77201 (Estacionamiento indebido)',
-            creadoEn: addDaysISO(today, -15),
-            fechas: [
-              { id: generateId(), fecha: addDaysISO(today, -10), montoSugerido: 45000, pagada: true, fechaPago: addDaysISO(today, -10), montoPagado: 45000 },
-              { id: generateId(), fecha: addDaysISO(today, 15), montoSugerido: 50000, pagada: false, fechaPago: null, montoPagado: 0 },
-            ],
-            abonos: [
-              { id: generateId(), fecha: addDaysISO(today, -10), monto: 45000, nota: 'Anticipo en efectivo' },
-            ],
-          }),
-        ];
-        saveLocalOnly();
+        const totalAbonado = (ag.abonos || []).reduce((acc, p) => acc + (Number(p.monto) || 0), 0);
+        const saldoPendiente = Math.max(0, (Number(ag.deudaInicial) || 0) - totalAbonado);
+        const pagadoTotal = saldoPendiente <= 0.009;
+        const porcentaje = ag.deudaInicial > 0
+          ? Math.min(100, Math.round((totalAbonado / ag.deudaInicial) * 100))
+          : 100;
+
+        const fechasVencidas = pagadoTotal
+          ? []
+          : (ag.fechas || []).filter(f => !f.pagada && f.fecha < today);
+
+        return {
+          totalAbonado,
+          saldoPendiente,
+          pagadoTotal,
+          porcentaje,
+          fechasVencidas,
+          tieneVencidas: fechasVencidas.length > 0,
+        };
       }
 
-      // Persistencia en localStorage
-      function saveData() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(agreements));
-        } catch (err) {
-          showToast('No se pudo guardar en el navegador.', 'error');
-        }
-      }
-
-      function loadData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('acuerdosMultas');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              agreements = parsed;
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Error leyendo localStorage:', err);
-        }
-
-        // Datos iniciales de ejemplo (solo si no hay nada guardado)
-        const today = getTodayISO();
-        agreements = [
-          {
-            id: generateId(),
-            clientName: 'Martín Fernández',
-            totalDebt: 180000,
-            notes: 'Patente AE492KL • Acta #90412 (Exceso de velocidad)',
-            createdAt: addDaysISO(today, -35),
-            schedules: [
-              { id: generateId(), dueDate: addDaysISO(today, -30), expectedAmount: 60000, paid: true, paidDate: addDaysISO(today, -30), paidAmount: 60000 },
-              { id: generateId(), dueDate: addDaysISO(today, -4), expectedAmount: 60000, paid: false, paidDate: null, paidAmount: 0 },
-              { id: generateId(), dueDate: addDaysISO(today, 26), expectedAmount: 60000, paid: false, paidDate: null, paidAmount: 0 },
-            ],
-            payments: [
-              { id: generateId(), date: addDaysISO(today, -30), amount: 60000, note: 'Pago cuota 1 - Transferencia' },
-            ],
-          },
-          {
-            id: generateId(),
-            clientName: 'Lucía Morales',
-            totalDebt: 95000,
-            notes: 'Patente AC118TR • Acta #77201 (Estacionamiento indebido)',
-            createdAt: addDaysISO(today, -15),
-            schedules: [
-              { id: generateId(), dueDate: addDaysISO(today, -10), expectedAmount: 45000, paid: true, paidDate: addDaysISO(today, -10), paidAmount: 45000 },
-              { id: generateId(), dueDate: addDaysISO(today, 15), expectedAmount: 50000, paid: false, paidDate: null, paidAmount: 0 },
-            ],
-            payments: [
-              { id: generateId(), date: addDaysISO(today, -10), amount: 45000, note: 'Anticipo en efectivo' },
-            ],
-          },
-        ];
-        saveData();
-      }
-
-      // Notificaciones Toast
+      // Toast notifications
       function showToast(message, type = 'success') {
         const container = document.getElementById('toastContainer');
-        const colors = {
+        if (!container) return;
+        const styles = {
           success: 'bg-emerald-600 text-white',
           error: 'bg-red-600 text-white',
           info: 'bg-slate-800 text-white',
         };
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
-        toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+        toast.textContent = message;
         container.appendChild(toast);
 
         setTimeout(() => {
@@ -665,7 +666,7 @@
         }, 3200);
       }
 
-      // Manejo de Modales
+      // Control de Modales
       function openModal(id) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -680,92 +681,228 @@
         el.classList.remove('flex');
       }
 
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-      });
+      // Sincronización con Google Sheets
+      function setSyncStatus(state, text) {
+        const badge = document.getElementById('syncStatusBadge');
+        if (!badge) return;
+        if (!sheetsUrl || state === 'idle') {
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+          return;
+        }
+        badge.classList.remove('hidden', 'bg-slate-100', 'text-slate-600', 'bg-emerald-50', 'text-emerald-700', 'bg-red-50', 'text-red-700');
+        badge.classList.add('inline-flex');
 
-      // Cerrar modal al hacer clic fuera
-      ['newAgreementModal', 'paymentModal', 'addDateModal', 'editAgreementModal', 'editPaymentModal', 'confirmModal', 'sheetsConfigModal'].forEach(id => {
-        const modal = document.getElementById(id);
-        modal.addEventListener('click', e => {
-          if (e.target === modal) closeModal(id);
-        });
-      });
+        if (state === 'syncing') {
+          badge.classList.add('bg-slate-100', 'text-slate-600');
+          badge.textContent = text || 'Sincronizando...';
+        } else if (state === 'ok') {
+          badge.classList.add('bg-emerald-50', 'text-emerald-700');
+          badge.textContent = text || 'Sincronizado ✓';
+        } else if (state === 'error') {
+          badge.classList.add('bg-red-50', 'text-red-700');
+          badge.textContent = text || 'Error de sync';
+        }
+      }
 
-      // Renderizado Principal
+      function updateSheetsHeaderUI() {
+        const btn = document.getElementById('btnSheetsHeader');
+        const label = document.getElementById('btnSheetsHeaderLabel');
+        const disconnectBtn = document.getElementById('btnSheetsDisconnect');
+        if (!btn || !label) return;
+
+        if (sheetsUrl) {
+          label.textContent = 'Google Sheet Conectado';
+          btn.classList.remove('bg-emerald-50', 'border-emerald-200');
+          btn.classList.add('bg-emerald-100', 'border-emerald-300');
+          if (disconnectBtn) disconnectBtn.classList.remove('hidden');
+        } else {
+          label.textContent = 'Conectar Google Sheet';
+          btn.classList.add('bg-emerald-50', 'border-emerald-200');
+          btn.classList.remove('bg-emerald-100', 'border-emerald-300');
+          if (disconnectBtn) disconnectBtn.classList.add('hidden');
+          setSyncStatus('idle');
+        }
+      }
+
+      async function syncPushToSheets(targetUrl = sheetsUrl, showFeedback = false) {
+        if (!targetUrl) return false;
+        setSyncStatus('syncing', 'Guardando en Sheet...');
+        try {
+          const response = await fetch(targetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sync',
+              acuerdos: agreements,
+            }),
+          });
+          const data = await response.json();
+          if (data && data.status === 'ok') {
+            setSyncStatus('ok', 'Guardado en Sheet ✓');
+            if (showFeedback) showToast('Datos sincronizados con Google Sheets.', 'success');
+            return true;
+          }
+          throw new Error((data && data.message) || 'Respuesta inválida');
+        } catch (err) {
+          setSyncStatus('error', 'Error al sincronizar');
+          if (showFeedback) showToast('No se pudo conectar con Google Sheets. Verificá la URL y permisos.', 'error');
+          return false;
+        }
+      }
+
+      async function syncPullFromSheets(targetUrl = sheetsUrl, showFeedback = true) {
+        if (!targetUrl) return false;
+        setSyncStatus('syncing', 'Leyendo Sheet...');
+        try {
+          const sep = targetUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${targetUrl}${sep}action=get`, { method: 'GET' });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.acuerdos)) {
+            agreements = data.acuerdos.map(normalizeAgreement).filter(Boolean);
+            persistLocalOnly();
+            render();
+            setSyncStatus('ok', 'Actualizado desde Sheet ✓');
+            if (showFeedback) showToast(`Se cargaron ${agreements.length} acuerdo(s) desde Google Sheets.`, 'success');
+            return true;
+          }
+          throw new Error((data && data.message) || 'Formato inesperado');
+        } catch (err) {
+          setSyncStatus('error', 'Error al leer Sheet');
+          if (showFeedback) showToast('Error al traer datos desde Google Sheets.', 'error');
+          return false;
+        }
+      }
+
+      // Persistencia
+      function persistLocalOnly() {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify(agreements));
+      }
+
+      function saveAndSync() {
+        persistLocalOnly();
+        if (sheetsUrl) {
+          syncPushToSheets(sheetsUrl, false);
+        }
+      }
+
+      function initData() {
+        sheetsUrl = safeStorage.getItem(SHEETS_URL_KEY) || '';
+        const raw = safeStorage.getItem(STORAGE_KEY) || safeStorage.getItem('acuerdos_multas_v1');
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              agreements = parsed.map(normalizeAgreement).filter(Boolean);
+              return;
+            }
+          } catch (e) {
+            // Si hay error de parseo, inicia con ejemplos
+          }
+        }
+
+        // Datos de ejemplo iniciales solo la primera vez que se abre sin datos guardados
+        const today = getTodayISO();
+        agreements = [
+          normalizeAgreement({
+            id: generateId(),
+            cliente: 'Sebastián Torrico',
+            deudaInicial: 392960,
+            notas: 'Reserva #4521 • Patente AD097RA • Acta 02-902-00182931-0 (Exceso de velocidad)',
+            creadoEn: addDaysISO(today, -10),
+            fechas: [
+              { id: generateId(), fecha: addDaysISO(today, 5), pagada: false, fechaPago: null },
+            ],
+            abonos: [],
+          }),
+          normalizeAgreement({
+            id: generateId(),
+            cliente: 'Martín Fernández',
+            deudaInicial: 180000,
+            notas: 'Patente AE492KL • Compromiso en 3 cuotas mensuales',
+            creadoEn: addDaysISO(today, -35),
+            fechas: [
+              { id: generateId(), fecha: addDaysISO(today, -30), pagada: true, fechaPago: addDaysISO(today, -30) },
+              { id: generateId(), fecha: addDaysISO(today, -4), pagada: false, fechaPago: null },
+              { id: generateId(), fecha: addDaysISO(today, 26), pagada: false, fechaPago: null },
+            ],
+            abonos: [
+              { id: generateId(), fecha: addDaysISO(today, -30), monto: 60000, nota: 'Cuota 1 - Transferencia' },
+            ],
+          }),
+        ];
+        persistLocalOnly();
+      }
+
+      // Renderizado completo de la interfaz
       function render() {
         const today = getTodayISO();
-        document.getElementById('currentDateLabel').textContent = formatDateES(today);
+        const footerDate = document.getElementById('footerTodayDate');
+        if (footerDate) footerDate.textContent = formatDateES(today);
 
-        // 1. Calcular métricas y recolectar alertas vencidas
-        let totalPendingDebt = 0;
-        let totalCollected = 0;
-        let activeCount = 0;
-        let settledCount = 0;
-        const allOverdueAlerts = [];
+        let sumAgreed = 0;
+        let sumPaid = 0;
+        let sumPending = 0;
+        const overdueList = [];
 
         agreements.forEach(ag => {
-          const st = getAgreementStats(ag);
-          totalPendingDebt += st.remaining;
-          totalCollected += st.totalPaid;
-          if (st.isSettled) settledCount++;
-          else activeCount++;
+          const st = getStats(ag);
+          sumAgreed += ag.deudaInicial;
+          sumPaid += st.totalAbonado;
+          sumPending += st.saldoPendiente;
 
-          st.overdueSchedules.forEach(sch => {
-            allOverdueAlerts.push({
+          st.fechasVencidas.forEach(f => {
+            overdueList.push({
               agreementId: ag.id,
-              scheduleId: sch.id,
-              clientName: ag.cliente,
-              dueDate: sch.fecha,
-              expectedAmount: sch.montoSugerido,
-              daysLate: diffDays(sch.fecha, today),
-              remaining: st.remaining,
+              scheduleId: f.id,
+              cliente: ag.cliente,
+              fecha: f.fecha,
+              diasAtraso: diffDays(f.fecha, today),
+              saldoPendiente: st.saldoPendiente,
             });
           });
         });
 
-        // Ordenar alertas por mayor atraso primero
-        allOverdueAlerts.sort((a, b) => b.daysLate - a.daysLate);
+        overdueList.sort((a, b) => b.diasAtraso - a.diasAtraso);
 
-        // Actualizar métricas
-        document.getElementById('metricPendingDebt').textContent = formatMoney(totalPendingDebt);
-        document.getElementById('metricTotalCollected').textContent = formatMoney(totalCollected);
-        document.getElementById('metricActiveAgreements').textContent = activeCount;
-        document.getElementById('metricSettledSub').textContent = `${settledCount} saldado${settledCount === 1 ? '' : 's'}`;
-        document.getElementById('metricOverdueCount').textContent = allOverdueAlerts.length;
+        // Actualizar KPIs
+        document.getElementById('kpiTotalAgreed').textContent = formatMoney(sumAgreed);
+        document.getElementById('kpiAgreementsCount').textContent = `${agreements.length} acuerdo${agreements.length === 1 ? '' : 's'} registrado${agreements.length === 1 ? '' : 's'}`;
+        document.getElementById('kpiTotalPaid').textContent = formatMoney(sumPaid);
+        document.getElementById('kpiTotalPending').textContent = formatMoney(sumPending);
+        document.getElementById('kpiOverdueCount').textContent = overdueList.length;
 
-        // 2. Renderizar Panel de Alertas
+        // Renderizar Banner de Alertas
         const alertsSection = document.getElementById('alertsSection');
         const alertsList = document.getElementById('alertsList');
-        const alertsBadgeCount = document.getElementById('alertsBadgeCount');
+        const alertsBadge = document.getElementById('alertsBadgeCount');
 
-        if (allOverdueAlerts.length > 0) {
+        if (overdueList.length > 0) {
           alertsSection.classList.remove('hidden');
-          alertsBadgeCount.textContent = `${allOverdueAlerts.length} vencido${allOverdueAlerts.length === 1 ? '' : 's'}`;
-          alertsList.innerHTML = allOverdueAlerts.map(al => `
+          alertsBadge.textContent = `${overdueList.length} vencido${overdueList.length === 1 ? '' : 's'}`;
+          alertsList.innerHTML = overdueList.map(al => `
             <div class="bg-white border border-red-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div class="flex items-start gap-3">
-                <span class="mt-0.5 w-2.5 h-2.5 rounded-full bg-red-600 shrink-0 animate-pulse"></span>
+                <span class="mt-1 w-2.5 h-2.5 rounded-full bg-red-600 shrink-0 animate-pulse"></span>
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(al.clientName)}</span>
+                    <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(al.cliente)}</span>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-red-100 text-red-700">
-                      ${al.daysLate} día${al.daysLate === 1 ? '' : 's'} de atraso
+                      ${al.diasAtraso} día${al.diasAtraso === 1 ? '' : 's'} de atraso
                     </span>
                   </div>
                   <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-                    Fecha de compromiso vencida: <strong class="text-red-700">${formatDateES(al.dueDate)}</strong>
-                    ${al.expectedAmount ? ` • Cuota sugerida: <strong>${formatMoney(al.expectedAmount)}</strong>` : ''}
-                    • Saldo deuda: <strong>${formatMoney(al.remaining)}</strong>
+                    Compromiso incumplido: <strong class="text-red-700">${formatDateES(al.fecha)}</strong>
+                    • Saldo pendiente: <strong class="text-slate-900">${formatMoney(al.saldoPendiente)}</strong>
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                data-action="open-pay"
-                data-agreement-id="${al.agreementId}"
+                data-action="open-payment"
+                data-id="${al.agreementId}"
                 data-schedule-id="${al.scheduleId}"
-                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition"
+                class="shrink-0 inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition cursor-pointer"
               >
                 Registrar Pago
               </button>
@@ -776,167 +913,66 @@
           alertsList.innerHTML = '';
         }
 
-        // 3. Filtrar y renderizar acuerdos
+        // Filtrar acuerdos
         const q = searchQuery.trim().toLowerCase();
         const filtered = agreements.filter(ag => {
-          const st = getAgreementStats(ag);
-          const matchesText = !q
+          const st = getStats(ag);
+          const matchSearch = !q
             || ag.cliente.toLowerCase().includes(q)
             || (ag.notas || '').toLowerCase().includes(q);
-          if (!matchesText) return false;
+          if (!matchSearch) return false;
 
-          if (currentFilter === 'overdue') return st.hasOverdue;
-          if (currentFilter === 'ontrack') return !st.isSettled && !st.hasOverdue;
-          if (currentFilter === 'settled') return st.isSettled;
+          if (currentFilter === 'overdue') return st.tieneVencidas;
+          if (currentFilter === 'ontrack') return !st.pagadoTotal && !st.tieneVencidas;
+          if (currentFilter === 'settled') return st.pagadoTotal;
           return true;
         });
 
-        const container = document.getElementById('agreementsContainer');
+        const grid = document.getElementById('agreementsGrid');
         const emptyState = document.getElementById('emptyState');
 
         if (filtered.length === 0) {
-          container.innerHTML = '';
+          grid.innerHTML = '';
           emptyState.classList.remove('hidden');
           return;
         }
 
         emptyState.classList.add('hidden');
-        container.innerHTML = filtered.map(ag => renderAgreementCard(ag, today)).join('');
+        grid.innerHTML = filtered.map(ag => renderCard(ag, today)).join('');
       }
 
-      function renderAgreementCard(ag, today) {
-        const st = getAgreementStats(ag);
+      function renderCard(ag, today) {
+        const st = getStats(ag);
 
-        let statusBadge = '';
-        let borderAccent = 'border-slate-200';
-        if (st.isSettled) {
-          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Pagado</span>';
-          borderAccent = 'border-emerald-200';
-        } else if (st.hasOverdue) {
-          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Vencido</span>';
-          borderAccent = 'border-red-300';
+        let badgeHTML = '';
+        let borderClass = 'border-slate-200';
+        if (st.pagadoTotal) {
+          badgeHTML = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Pagado</span>';
+          borderClass = 'border-emerald-200';
+        } else if (st.tieneVencidas) {
+          badgeHTML = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">Vencido</span>';
+          borderClass = 'border-red-300';
         } else {
-          statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Al Día</span>';
+          badgeHTML = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Al Día</span>';
         }
 
-        // Ordenar fechas de compromiso cronológicamente
-        const sortedSchedules = [...(ag.fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
-
-        const schedulesHTML = sortedSchedules.length === 0
-          ? '<p class="text-xs text-slate-400 italic py-2">Sin fechas de compromiso cargadas.</p>'
-          : sortedSchedules.map(sch => {
-              const isOverdue = !sch.pagada && !st.isSettled && sch.fecha < today;
-              const daysLate = isOverdue ? diffDays(sch.fecha, today) : 0;
-
-              let rowBg = 'bg-slate-50 border-slate-200';
-              let badge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">Pendiente</span>';
-
-              if (sch.pagada) {
-                rowBg = 'bg-emerald-50/60 border-emerald-200';
-                badge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700">Pagada ${sch.montoPagado ? `(${formatMoney(sch.montoPagado)})` : ''}</span>`;
-              } else if (isOverdue) {
-                rowBg = 'bg-red-50 border-red-200';
-                badge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-600 text-white">Vencida (${daysLate}d)</span>`;
-              }
-
-              return `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border ${rowBg}">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs sm:text-sm font-semibold text-slate-800">${formatDateES(sch.fecha)}</span>
-                    ${sch.montoSugerido ? `<span class="text-xs text-slate-500">(${formatMoney(sch.montoSugerido)})</span>` : ''}
-                    ${badge}
-                  </div>
-                  ${!sch.pagada && !st.isSettled ? `
-                    <button
-                      type="button"
-                      data-action="open-pay"
-                      data-agreement-id="${ag.id}"
-                      data-schedule-id="${sch.id}"
-                      class="px-3 py-1.5 text-xs font-semibold rounded-lg transition ${isOverdue ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}"
-                    >
-                      Marcar Pago
-                    </button>
-                  ` : ''}
-                </div>
-              `;
-            }).join('');
-
-        // Historial de pagos
-        const paymentsHTML = (ag.abonos || []).length === 0
-          ? ''
-          : `
-            <details class="group pt-2 border-t border-slate-100">
-              <summary class="text-xs font-semibold text-slate-600 cursor-pointer select-none flex items-center justify-between hover:text-indigo-600">
-                <span>Historial de abonos (${ag.abonos.length})</span>
-                <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div class="mt-2 space-y-1.5">
-                ${ag.abonos.map(p => `
-                  <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
-                    <div class="min-w-0">
-                      <span class="font-semibold text-slate-700">${formatDateES(p.fecha)}</span>
-                      ${p.nota ? `<span class="text-slate-500"> • ${escapeHTML(p.nota)}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="font-bold text-emerald-600 mr-1">+ ${formatMoney(p.monto)}</span>
-                      <button
-                        type="button"
-                        data-action="open-edit-payment"
-                        data-agreement-id="${ag.id}"
-                        data-payment-id="${p.id}"
-                        title="Editar abono"
-                        class="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition"
-                      >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        data-action="delete-payment"
-                        data-agreement-id="${ag.id}"
-                        data-payment-id="${p.id}"
-                        title="Eliminar abono"
-                        class="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition"
-                      >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </details>
-          `;
-
-        const notesBlockHTML = ag.notas && ag.notas.trim()
+        const notesHTML = ag.notas
           ? `
-            <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0">
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
                 <svg class="w-4 h-4 text-amber-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <p class="text-xs text-slate-700 whitespace-pre-line break-words leading-relaxed">${escapeHTML(ag.notas)}</p>
               </div>
-              <button
-                type="button"
-                data-action="open-edit-agreement"
-                data-agreement-id="${ag.id}"
-                class="text-[11px] font-semibold text-amber-700 hover:text-amber-900 shrink-0"
-              >
+              <button type="button" data-action="open-edit-agreement" data-id="${ag.id}" class="text-[11px] font-semibold text-amber-800 hover:underline shrink-0 cursor-pointer">
                 Editar
               </button>
             </div>
           `
           : `
             <div>
-              <button
-                type="button"
-                data-action="open-edit-agreement"
-                data-agreement-id="${ag.id}"
-                class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-indigo-600 transition"
-              >
+              <button type="button" data-action="open-edit-agreement" data-id="${ag.id}" class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-indigo-600 transition cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -945,36 +981,112 @@
             </div>
           `;
 
-        return `
-          <article class="bg-white rounded-2xl border ${borderAccent} shadow-sm p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
-              <!-- Cabecera tarjeta -->
-              <div class="flex items-start justify-between gap-3">
-                <div>
+        const sortedDates = [...(ag.fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
+        const datesHTML = sortedDates.length === 0
+          ? '<p class="text-xs text-slate-400 italic py-2">Sin fechas de compromiso cargadas.</p>'
+          : sortedDates.map(f => {
+              const isOverdue = !f.pagada && !st.pagadoTotal && f.fecha < today;
+              const lateDays = isOverdue ? diffDays(f.fecha, today) : 0;
+
+              let rowClass = 'bg-slate-50 border-slate-200';
+              let statusPill = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">Pendiente</span>';
+
+              if (f.pagada) {
+                rowClass = 'bg-emerald-50/60 border-emerald-200';
+                statusPill = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700">Pagada</span>';
+              } else if (isOverdue) {
+                rowClass = 'bg-red-50 border-red-200';
+                statusPill = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-600 text-white">Vencida (${lateDays}d)</span>`;
+              }
+
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border ${rowClass}">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(ag.cliente)}</h3>
-                    ${statusBadge}
+                    <span class="text-xs sm:text-sm font-semibold text-slate-800">${formatDateES(f.fecha)}</span>
+                    ${statusPill}
                   </div>
+                  ${!f.pagada && !st.pagadoTotal ? `
+                    <button
+                      type="button"
+                      data-action="open-payment"
+                      data-id="${ag.id}"
+                      data-schedule-id="${f.id}"
+                      class="px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${isOverdue ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}"
+                    >
+                      Marcar Pago
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+
+        const abonosCount = (ag.abonos || []).length;
+        const abonosListHTML = abonosCount === 0
+          ? '<p class="text-xs text-slate-400 italic py-2">Aún no se registraron abonos.</p>'
+          : ag.abonos.map(ab => `
+              <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                <div class="min-w-0">
+                  <span class="font-semibold text-slate-700">${formatDateES(ab.fecha)}</span>
+                  ${ab.nota ? `<span class="text-slate-500"> • ${escapeHTML(ab.nota)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="font-bold text-emerald-600 mr-1">+ ${formatMoney(ab.monto)}</span>
+                  <button
+                    type="button"
+                    data-action="open-edit-abono"
+                    data-id="${ag.id}"
+                    data-abono-id="${ab.id}"
+                    title="Editar abono"
+                    class="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="confirm-delete-abono"
+                    data-id="${ag.id}"
+                    data-abono-id="${ab.id}"
+                    title="Eliminar abono"
+                    class="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border ${borderClass} shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <!-- Cabecera -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHTML(ag.cliente)}</h3>
+                  ${badgeHTML}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     data-action="open-edit-agreement"
-                    data-agreement-id="${ag.id}"
+                    data-id="${ag.id}"
                     title="Editar acuerdo"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
-                    <span class="hidden sm:inline">Editar</span>
+                    <span>Editar</span>
                   </button>
                   <button
                     type="button"
-                    data-action="delete-agreement"
-                    data-agreement-id="${ag.id}"
+                    data-action="confirm-delete-agreement"
+                    data-id="${ag.id}"
                     title="Eliminar acuerdo"
-                    class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                    class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -983,7 +1095,8 @@
                 </div>
               </div>
 
-              ${notesBlockHTML}
+              <!-- Notas -->
+              ${notesHTML}
 
               <!-- Resumen financiero -->
               <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
@@ -993,11 +1106,11 @@
                 </div>
                 <div class="border-x border-slate-200">
                   <p class="text-[11px] font-medium text-slate-500">Abonado</p>
-                  <p class="text-xs sm:text-sm font-bold text-emerald-600 mt-0.5">${formatMoney(st.totalPaid)}</p>
+                  <p class="text-xs sm:text-sm font-bold text-emerald-600 mt-0.5">${formatMoney(st.totalAbonado)}</p>
                 </div>
                 <div>
                   <p class="text-[11px] font-medium text-slate-500">Saldo Pendiente</p>
-                  <p class="text-xs sm:text-sm font-extrabold ${st.isSettled ? 'text-emerald-600' : 'text-indigo-700'} mt-0.5">${formatMoney(st.remaining)}</p>
+                  <p class="text-xs sm:text-sm font-extrabold ${st.pagadoTotal ? 'text-emerald-600' : 'text-indigo-700'} mt-0.5">${formatMoney(st.saldoPendiente)}</p>
                 </div>
               </div>
 
@@ -1005,10 +1118,10 @@
               <div>
                 <div class="flex items-center justify-between text-xs mb-1">
                   <span class="font-medium text-slate-500">Progreso de pago</span>
-                  <span class="font-bold text-slate-700">${st.progress}%</span>
+                  <span class="font-bold text-slate-700">${st.porcentaje}%</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-500 ${st.isSettled ? 'bg-emerald-500' : st.hasOverdue ? 'bg-red-500' : 'bg-indigo-600'}" style="width: ${st.progress}%"></div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${st.pagadoTotal ? 'bg-emerald-500' : st.tieneVencidas ? 'bg-red-500' : 'bg-indigo-600'}" style="width: ${st.porcentaje}%"></div>
                 </div>
               </div>
 
@@ -1016,462 +1129,214 @@
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fechas de Compromiso</h4>
-                  ${!st.isSettled ? `
-                    <button
-                      type="button"
-                      data-action="open-add-date"
-                      data-agreement-id="${ag.id}"
-                      class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-                    >
+                  ${!st.pagadoTotal ? `
+                    <button type="button" data-action="open-quick-date" data-id="${ag.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
                       + Agregar fecha
                     </button>
                   ` : ''}
                 </div>
                 <div class="space-y-1.5">
-                  ${schedulesHTML}
+                  ${datesHTML}
                 </div>
               </div>
-
-              ${paymentsHTML}
             </div>
 
-            <!-- Botón acción general -->
-            ${!st.isSettled ? `
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+            <!-- Pie de tarjeta: Historial desplegable + Abono Libre -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
-                  data-action="open-pay"
-                  data-agreement-id="${ag.id}"
-                  data-schedule-id=""
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition"
+                  data-action="toggle-history"
+                  data-id="${ag.id}"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 transition cursor-pointer"
                 >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  <span>Historial de abonos (${abonosCount})</span>
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
-                  Registrar Abono Libre
                 </button>
+
+                ${!st.pagadoTotal ? `
+                  <button
+                    type="button"
+                    data-action="open-payment"
+                    data-id="${ag.id}"
+                    data-schedule-id=""
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    Registrar Abono Libre
+                  </button>
+                ` : ''}
               </div>
-            ` : ''}
+
+              <div id="history-panel-${ag.id}" class="hidden space-y-1.5 pt-1">
+                ${abonosListHTML}
+              </div>
+            </div>
           </article>
         `;
       }
 
       // =====================================================================
-      // NUEVO ACUERDO, REGISTRAR PAGO Y AGREGAR FECHA
+      // HELPERS DE MODALES DE FORMULARIO
       // =====================================================================
-      const scheduleRowsContainer = document.getElementById('scheduleRowsContainer');
-
-      function addNewScheduleRow(fecha = '', montoSugerido = '') {
+      function appendModalDateRow(sch = {}) {
+        const list = document.getElementById('modalDatesList');
+        if (!list) return;
         const row = document.createElement('div');
-        row.className = 'new-schedule-row flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
+        row.className = 'modal-date-row flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
+        row.dataset.scheduleId = sch.id || generateId();
+        row.dataset.paidDate = sch.fechaPago || '';
+
         row.innerHTML = `
-          <input type="date" required value="${fecha}" class="new-sch-date flex-1 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input type="number" min="0" step="0.01" value="${montoSugerido}" placeholder="Monto ($)" class="new-sch-amount w-32 sm:w-36 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="button" class="btn-remove-new-row p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition" title="Quitar fecha">
+          <input type="date" required value="${sch.fecha || addDaysISO(getTodayISO(), 15)}" class="modal-date-input flex-1 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 px-1.5 cursor-pointer select-none">
+            <input type="checkbox" ${sch.pagada ? 'checked' : ''} class="modal-date-paid rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Pagada</span>
+          </label>
+          <button type="button" data-action="remove-modal-date-row" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition cursor-pointer" title="Quitar fecha">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         `;
-        row.querySelector('.btn-remove-new-row').addEventListener('click', () => row.remove());
-        scheduleRowsContainer.appendChild(row);
+        list.appendChild(row);
       }
 
-      document.getElementById('btnOpenNewModal').addEventListener('click', () => {
-        document.getElementById('newAgreementForm').reset();
-        const defaultStart = addDaysISO(getTodayISO(), 15);
-        document.getElementById('genStartDate').value = defaultStart;
-        scheduleRowsContainer.innerHTML = '';
-        addNewScheduleRow(defaultStart, '');
-        openModal('newAgreementModal');
-      });
+      function openCreateOrEditModal(agreementId = '') {
+        const form = document.getElementById('agreementForm');
+        const list = document.getElementById('modalDatesList');
+        form.reset();
+        list.innerHTML = '';
 
-      document.getElementById('btnAddScheduleRow').addEventListener('click', () => {
-        addNewScheduleRow(addDaysISO(getTodayISO(), 30), '');
-      });
+        if (!agreementId) {
+          document.getElementById('agreementModalTitle').textContent = 'Nuevo Acuerdo de Pago';
+          document.getElementById('formAgreementId').value = '';
+          appendModalDateRow({ fecha: addDaysISO(getTodayISO(), 15), pagada: false });
+        } else {
+          const ag = agreements.find(a => a.id === agreementId);
+          if (!ag) return;
+          document.getElementById('agreementModalTitle').textContent = 'Editar Acuerdo de Pago';
+          document.getElementById('formAgreementId').value = ag.id;
+          document.getElementById('formClientName').value = ag.cliente;
+          document.getElementById('formTotalDebt').value = ag.deudaInicial;
+          document.getElementById('formNotes').value = ag.notas || '';
 
-      document.getElementById('btnGenerateDates').addEventListener('click', () => {
-        const startDate = document.getElementById('genStartDate').value || getTodayISO();
-        const count = Math.max(1, Math.min(36, parseInt(document.getElementById('genInstallments').value, 10) || 1));
-        const total = parseFloat(document.getElementById('totalDebt').value) || 0;
-        const perInstallment = total > 0 ? Math.round((total / count) * 100) / 100 : '';
-
-        scheduleRowsContainer.innerHTML = '';
-        for (let i = 0; i < count; i++) {
-          addNewScheduleRow(addMonthsISO(startDate, i), perInstallment);
-        }
-      });
-
-      document.getElementById('newAgreementForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const cliente = document.getElementById('clientName').value.trim();
-        const deudaInicial = parseFloat(document.getElementById('totalDebt').value);
-        const notas = document.getElementById('agreementNotes').value.trim();
-
-        const fechas = [];
-        scheduleRowsContainer.querySelectorAll('.new-schedule-row').forEach(row => {
-          const fecha = row.querySelector('.new-sch-date').value;
-          const montoSugerido = parseFloat(row.querySelector('.new-sch-amount').value) || 0;
-          if (fecha) {
-            fechas.push({
-              id: generateId(),
-              fecha,
-              montoSugerido,
-              pagada: false,
-              fechaPago: null,
-              montoPagado: 0,
-            });
+          const sorted = [...(ag.fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
+          if (sorted.length === 0) {
+            appendModalDateRow({ fecha: addDaysISO(getTodayISO(), 15), pagada: false });
+          } else {
+            sorted.forEach(f => appendModalDateRow(f));
           }
-        });
-
-        if (!cliente || isNaN(deudaInicial) || deudaInicial <= 0) {
-          showToast('Completa el nombre del cliente y una deuda válida.', 'error');
-          return;
         }
-        if (fechas.length === 0) {
-          showToast('Agrega al menos una fecha de compromiso.', 'error');
-          return;
-        }
+        openModal('agreementModal');
+      }
 
-        agreements.unshift(normalizeAgreement({
-          id: generateId(),
-          cliente,
-          deudaInicial,
-          notas,
-          creadoEn: getTodayISO(),
-          fechas,
-          abonos: [],
-        }));
-
-        saveData();
-        closeModal('newAgreementModal');
-        render();
-        showToast('Acuerdo creado correctamente.', 'success');
-      });
-
-      function openPaymentModal(agreementId, scheduleId = '') {
+      function openPaymentModal(agreementId, scheduleId = '', editAbonoId = '') {
         const ag = agreements.find(a => a.id === agreementId);
         if (!ag) return;
-        const st = getAgreementStats(ag);
+        const st = getStats(ag);
 
-        document.getElementById('payAgreementId').value = ag.id;
-        document.getElementById('payScheduleId').value = scheduleId;
-        document.getElementById('payModalSubtitle').textContent = ag.cliente;
-        document.getElementById('payCurrentBalance').textContent = formatMoney(st.remaining);
-        document.getElementById('payDate').value = getTodayISO();
-        document.getElementById('payNote').value = '';
+        document.getElementById('payFormAgreementId').value = ag.id;
+        document.getElementById('payFormScheduleId').value = scheduleId;
+        document.getElementById('payFormEditAbonoId').value = editAbonoId;
+        document.getElementById('paymentModalSubtitle').textContent = ag.cliente;
 
-        const infoBox = document.getElementById('payScheduleInfoBox');
-        if (scheduleId) {
-          const sch = (ag.fechas || []).find(s => s.id === scheduleId);
-          if (sch) {
-            infoBox.classList.remove('hidden');
-            document.getElementById('payScheduleDateLabel').textContent = formatDateES(sch.fecha);
-            document.getElementById('payAmount').value = sch.montoSugerido > 0 ? Math.min(sch.montoSugerido, st.remaining) : st.remaining;
-          }
+        const markWrapper = document.getElementById('payMarkScheduleWrapper');
+        const markCheckbox = document.getElementById('payMarkScheduleCheckbox');
+
+        if (editAbonoId) {
+          const abono = (ag.abonos || []).find(a => a.id === editAbonoId);
+          if (!abono) return;
+          document.getElementById('paymentModalTitle').textContent = 'Editar Abono';
+          document.getElementById('payModalCurrentPending').textContent = formatMoney(st.saldoPendiente + abono.monto);
+          document.getElementById('payFormAmount').value = abono.monto;
+          document.getElementById('payFormDate').value = abono.fecha;
+          document.getElementById('payFormNote').value = abono.nota || '';
+          markWrapper.classList.add('hidden');
         } else {
-          infoBox.classList.add('hidden');
-          document.getElementById('payAmount').value = '';
+          document.getElementById('paymentModalTitle').textContent = 'Registrar Pago';
+          document.getElementById('payModalCurrentPending').textContent = formatMoney(st.saldoPendiente);
+          document.getElementById('payFormAmount').value = '';
+          document.getElementById('payFormDate').value = getTodayISO();
+          document.getElementById('payFormNote').value = '';
+
+          if (scheduleId) {
+            const sch = (ag.fechas || []).find(f => f.id === scheduleId);
+            if (sch) {
+              markWrapper.classList.remove('hidden');
+              markCheckbox.checked = true;
+              document.getElementById('payScheduleTargetLabel').textContent = formatDateES(sch.fecha);
+            } else {
+              markWrapper.classList.add('hidden');
+            }
+          } else {
+            markWrapper.classList.add('hidden');
+          }
         }
 
         openModal('paymentModal');
       }
 
-      document.getElementById('paymentForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const agreementId = document.getElementById('payAgreementId').value;
-        const scheduleId = document.getElementById('payScheduleId').value;
-        const monto = parseFloat(document.getElementById('payAmount').value);
-        const fecha = document.getElementById('payDate').value || getTodayISO();
-        let nota = document.getElementById('payNote').value.trim();
-
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag || isNaN(monto) || monto <= 0) {
-          showToast('Ingresa un monto válido.', 'error');
+      // =====================================================================
+      // DELEGACIÓN DE EVENTOS GLOBAL (CLICKS)
+      // =====================================================================
+      document.addEventListener('click', async e => {
+        // Cerrar modales al hacer clic en el fondo oscuro
+        if (e.target && e.target.classList && e.target.classList.contains('fixed') && e.target.id && e.target.id.endsWith('Modal')) {
+          closeModal(e.target.id);
           return;
         }
 
-        if (scheduleId) {
-          const sch = (ag.fechas || []).find(s => s.id === scheduleId);
-          if (sch) {
-            sch.pagada = true;
-            sch.fechaPago = fecha;
-            sch.montoPagado = monto;
-            if (!nota) nota = `Pago cuota ${formatDateES(sch.fecha)}`;
-          }
-        } else {
-          // Si es abono libre, marca la cuota pendiente más próxima si cubre su monto o salda el total
-          const pendientes = [...(ag.fechas || [])]
-            .filter(s => !s.pagada)
-            .sort((a, b) => a.fecha.localeCompare(b.fecha));
-          const stBefore = getAgreementStats(ag);
-          if (pendientes.length > 0 && (monto >= stBefore.remaining - 0.01 || (pendientes[0].montoSugerido > 0 && monto >= pendientes[0].montoSugerido))) {
-            pendientes[0].pagada = true;
-            pendientes[0].fechaPago = fecha;
-            pendientes[0].montoPagado = monto;
-          }
-        }
-
-        ag.abonos.push({
-          id: generateId(),
-          fecha,
-          monto,
-          nota,
-        });
-
-        saveData();
-        closeModal('paymentModal');
-        render();
-        showToast('Pago registrado y descontado de la deuda.', 'success');
-      });
-
-      function openAddDateModal(agreementId) {
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-        document.getElementById('addDateAgreementId').value = ag.id;
-        document.getElementById('addDateSubtitle').textContent = ag.cliente;
-        document.getElementById('newDueDate').value = addDaysISO(getTodayISO(), 15);
-        document.getElementById('newDueAmount').value = '';
-        openModal('addDateModal');
-      }
-
-      document.getElementById('addDateForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const agreementId = document.getElementById('addDateAgreementId').value;
-        const fecha = document.getElementById('newDueDate').value;
-        const montoSugerido = parseFloat(document.getElementById('newDueAmount').value) || 0;
-
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag || !fecha) return;
-
-        ag.fechas.push({
-          id: generateId(),
-          fecha,
-          montoSugerido,
-          pagada: false,
-          fechaPago: null,
-          montoPagado: 0,
-        });
-
-        saveData();
-        closeModal('addDateModal');
-        render();
-        showToast('Nueva fecha agregada.', 'success');
-      });
-
-      // =====================================================================
-      // EDITAR ACUERDO COMPLETO
-      // =====================================================================
-      const editScheduleRowsContainer = document.getElementById('editScheduleRowsContainer');
-
-      function addEditScheduleRow(sch = {}) {
-        const row = document.createElement('div');
-        row.className = 'edit-schedule-row flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
-        row.dataset.scheduleId = sch.id || generateId();
-        row.dataset.paidDate = sch.fechaPago || '';
-        row.dataset.paidAmount = sch.montoPagado || 0;
-
-        row.innerHTML = `
-          <input type="date" required value="${sch.fecha || ''}" class="edit-sch-date flex-1 min-w-[130px] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input type="number" min="0" step="0.01" value="${sch.montoSugerido || ''}" placeholder="Monto ($)" class="edit-sch-amount w-32 sm:w-36 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 px-1.5 cursor-pointer select-none">
-            <input type="checkbox" ${sch.pagada ? 'checked' : ''} class="edit-sch-paid rounded text-emerald-600 focus:ring-emerald-500" />
-            <span>Pagada</span>
-          </label>
-          <button type="button" class="btn-remove-edit-row p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition" title="Eliminar fecha">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        `;
-        row.querySelector('.btn-remove-edit-row').addEventListener('click', () => row.remove());
-        editScheduleRowsContainer.appendChild(row);
-      }
-
-      function updateEditBalancePreview() {
-        const agreementId = document.getElementById('editAgreementId').value;
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-        const st = getAgreementStats(ag);
-        const newTotal = parseFloat(document.getElementById('editTotalDebt').value) || 0;
-        const newRemaining = Math.max(0, newTotal - st.totalPaid);
-        document.getElementById('editBalancePreview').textContent = `Abonado: ${formatMoney(st.totalPaid)} • Nuevo saldo pendiente: ${formatMoney(newRemaining)}`;
-      }
-
-      document.getElementById('editTotalDebt').addEventListener('input', updateEditBalancePreview);
-
-      function openEditAgreementModal(agreementId) {
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-
-        document.getElementById('editAgreementId').value = ag.id;
-        document.getElementById('editClientName').value = ag.cliente;
-        document.getElementById('editTotalDebt').value = ag.deudaInicial;
-        document.getElementById('editAgreementNotes').value = ag.notas || '';
-        updateEditBalancePreview();
-
-        editScheduleRowsContainer.innerHTML = '';
-        const sorted = [...(ag.fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
-        sorted.forEach(sch => addEditScheduleRow(sch));
-
-        openModal('editAgreementModal');
-      }
-
-      document.getElementById('btnEditAddScheduleRow').addEventListener('click', () => {
-        addEditScheduleRow({ fecha: addDaysISO(getTodayISO(), 15) });
-      });
-
-      document.getElementById('editAgreementForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const agreementId = document.getElementById('editAgreementId').value;
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-
-        const cliente = document.getElementById('editClientName').value.trim();
-        const deudaInicial = parseFloat(document.getElementById('editTotalDebt').value);
-        const notas = document.getElementById('editAgreementNotes').value.trim();
-
-        if (!cliente || isNaN(deudaInicial) || deudaInicial <= 0) {
-          showToast('Completa un nombre y monto total válidos.', 'error');
-          return;
-        }
-
-        const updatedSchedules = [];
-        editScheduleRowsContainer.querySelectorAll('.edit-schedule-row').forEach(row => {
-          const fecha = row.querySelector('.edit-sch-date').value;
-          const montoSugerido = parseFloat(row.querySelector('.edit-sch-amount').value) || 0;
-          const pagada = row.querySelector('.edit-sch-paid').checked;
-          if (fecha) {
-            updatedSchedules.push({
-              id: row.dataset.scheduleId,
-              fecha,
-              montoSugerido,
-              pagada,
-              fechaPago: pagada ? (row.dataset.paidDate || getTodayISO()) : null,
-              montoPagado: pagada ? (parseFloat(row.dataset.paidAmount) || montoSugerido) : 0,
-            });
-          }
-        });
-
-        ag.cliente = cliente;
-        ag.deudaInicial = deudaInicial;
-        ag.notas = notas;
-        ag.fechas = updatedSchedules;
-
-        saveData();
-        closeModal('editAgreementModal');
-        render();
-        showToast('Acuerdo actualizado correctamente.', 'success');
-      });
-
-      // =====================================================================
-      // EDITAR / ELIMINAR ABONO DEL HISTORIAL
-      // =====================================================================
-      function openEditPaymentModal(agreementId, paymentId) {
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-        const pay = (ag.abonos || []).find(p => p.id === paymentId);
-        if (!pay) return;
-
-        document.getElementById('editPayAgreementId').value = ag.id;
-        document.getElementById('editPayId').value = pay.id;
-        document.getElementById('editPaySubtitle').textContent = ag.cliente;
-        document.getElementById('editPayAmount').value = pay.monto;
-        document.getElementById('editPayDate').value = pay.fecha;
-        document.getElementById('editPayNote').value = pay.nota || '';
-
-        openModal('editPaymentModal');
-      }
-
-      document.getElementById('editPaymentForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const agreementId = document.getElementById('editPayAgreementId').value;
-        const paymentId = document.getElementById('editPayId').value;
-        const monto = parseFloat(document.getElementById('editPayAmount').value);
-        const fecha = document.getElementById('editPayDate').value;
-        const nota = document.getElementById('editPayNote').value.trim();
-
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag || isNaN(monto) || monto <= 0) return;
-
-        const pay = (ag.abonos || []).find(p => p.id === paymentId);
-        if (!pay) return;
-
-        pay.monto = monto;
-        pay.fecha = fecha || pay.fecha;
-        pay.nota = nota;
-
-        saveData();
-        closeModal('editPaymentModal');
-        render();
-        showToast('Abono actualizado y saldo recalculado.', 'success');
-      });
-
-      function deletePayment(agreementId, paymentId) {
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-        ag.abonos = (ag.abonos || []).filter(p => p.id !== paymentId);
-        saveData();
-        render();
-        showToast('Abono eliminado del historial.', 'info');
-      }
-
-      // =====================================================================
-      // ELIMINAR ACUERDO
-      // =====================================================================
-      function askDeleteAgreement(agreementId) {
-        const ag = agreements.find(a => a.id === agreementId);
-        if (!ag) return;
-        pendingDeleteId = agreementId;
-        document.getElementById('confirmMessage').textContent = `Se eliminará el acuerdo de "${ag.cliente}" y todo su historial de pagos.`;
-        openModal('confirmModal');
-      }
-
-      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
-        if (!pendingDeleteId) return;
-        agreements = agreements.filter(a => a.id !== pendingDeleteId);
-        pendingDeleteId = null;
-        saveData();
-        closeModal('confirmModal');
-        render();
-        showToast('Acuerdo eliminado.', 'info');
-      });
-
-      // =====================================================================
-      // DELEGACIÓN DE EVENTOS EN TARJETAS Y ALERTAS
-      // =====================================================================
-      document.addEventListener('click', e => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
+
         const action = btn.dataset.action;
-        const agreementId = btn.dataset.agreementId;
+        const id = btn.dataset.id;
 
-        if (action === 'open-pay') {
-          openPaymentModal(agreementId, btn.dataset.scheduleId || '');
-        } else if (action === 'open-add-date') {
-          openAddDateModal(agreementId);
+        if (action === 'close-modal') {
+          closeModal(id);
+        } else if (action === 'open-new-agreement') {
+          openCreateOrEditModal('');
         } else if (action === 'open-edit-agreement') {
-          openEditAgreementModal(agreementId);
-        } else if (action === 'open-edit-payment') {
-          openEditPaymentModal(agreementId, btn.dataset.paymentId);
-        } else if (action === 'delete-payment') {
-          deletePayment(agreementId, btn.dataset.paymentId);
-        } else if (action === 'delete-agreement') {
-          askDeleteAgreement(agreementId);
-        }
-      });
-
-      // =====================================================================
-      // BÚSQUEDA Y FILTROS
-      // =====================================================================
-      document.getElementById('searchInput').addEventListener('input', e => {
-        searchQuery = e.target.value;
-        render();
-      });
-
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentFilter = btn.dataset.filter;
+          openCreateOrEditModal(id);
+        } else if (action === 'add-modal-date-row') {
+          appendModalDateRow({ fecha: addDaysISO(getTodayISO(), 30), pagada: false });
+        } else if (action === 'remove-modal-date-row') {
+          const row = btn.closest('.modal-date-row');
+          if (row) row.remove();
+        } else if (action === 'open-payment') {
+          openPaymentModal(id, btn.dataset.scheduleId || '', '');
+        } else if (action === 'open-edit-abono') {
+          openPaymentModal(id, '', btn.dataset.abonoId || '');
+        } else if (action === 'fill-full-balance') {
+          const agId = document.getElementById('payFormAgreementId').value;
+          const editAbonoId = document.getElementById('payFormEditAbonoId').value;
+          const ag = agreements.find(a => a.id === agId);
+          if (ag) {
+            const st = getStats(ag);
+            let maxVal = st.saldoPendiente;
+            if (editAbonoId) {
+              const ab = (ag.abonos || []).find(a => a.id === editAbonoId);
+              if (ab) maxVal += ab.monto;
+            }
+            document.getElementById('payFormAmount').value = Math.round(maxVal * 100) / 100;
+          }
+        } else if (action === 'open-quick-date') {
+          const ag = agreements.find(a => a.id === id);
+          if (!ag) return;
+          document.getElementById('quickDateAgreementId').value = ag.id;
+          document.getElementById('quickDateSubtitle').textContent = ag.cliente;
+          document.getElementById('quickDateInput').value = addDaysISO(getTodayISO(), 15);
+          openModal('quickDateModal');
+        } else if (action === 'toggle-history') {
+          const panel = document.getElementById(`history-panel-${id}`);
+          if (panel) panel.classList.toggle('hidden');
+        } else if (action === 'set-filter') {
+          currentFilter = id || 'all';
           document.querySelectorAll('.filter-btn').forEach(b => {
             b.classList.remove('bg-indigo-600', 'text-white');
             b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
@@ -1479,164 +1344,262 @@
           btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
           btn.classList.add('bg-indigo-600', 'text-white');
           render();
+        } else if (action === 'confirm-delete-agreement') {
+          const ag = agreements.find(a => a.id === id);
+          if (!ag) return;
+          document.getElementById('confirmModalTitle').textContent = 'Eliminar acuerdo';
+          document.getElementById('confirmModalMessage').textContent = `¿Querés eliminar el acuerdo de "${ag.cliente}" y todo su historial?`;
+          pendingConfirmAction = () => {
+            agreements = agreements.filter(a => a.id !== id);
+            saveAndSync();
+            render();
+            showToast('Acuerdo eliminado.', 'info');
+          };
+          openModal('confirmModal');
+        } else if (action === 'confirm-delete-abono') {
+          const abonoId = btn.dataset.abonoId;
+          const ag = agreements.find(a => a.id === id);
+          if (!ag) return;
+          document.getElementById('confirmModalTitle').textContent = 'Eliminar abono';
+          document.getElementById('confirmModalMessage').textContent = 'Se eliminará este pago y volverá a sumarse al saldo pendiente.';
+          pendingConfirmAction = () => {
+            ag.abonos = (ag.abonos || []).filter(a => a.id !== abonoId);
+            saveAndSync();
+            render();
+            showToast('Abono eliminado y saldo recalculado.', 'info');
+          };
+          openModal('confirmModal');
+        } else if (action === 'execute-confirm') {
+          if (typeof pendingConfirmAction === 'function') {
+            pendingConfirmAction();
+            pendingConfirmAction = null;
+          }
+          closeModal('confirmModal');
+        } else if (action === 'open-sheets-modal') {
+          document.getElementById('sheetsUrlInput').value = sheetsUrl;
+          updateSheetsHeaderUI();
+          openModal('sheetsModal');
+        } else if (action === 'sheets-save-and-sync') {
+          const urlVal = document.getElementById('sheetsUrlInput').value.trim();
+          if (!urlVal.startsWith('https://script.google.com/')) {
+            showToast('Ingresá una URL válida de Google Apps Script (https://script.google.com/...).', 'error');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Sincronizando...';
+          const ok = await syncPushToSheets(urlVal, true);
+          btn.disabled = false;
+          btn.textContent = 'Guardar y Sincronizar';
+          if (ok) {
+            sheetsUrl = urlVal;
+            safeStorage.setItem(SHEETS_URL_KEY, sheetsUrl);
+            updateSheetsHeaderUI();
+            closeModal('sheetsModal');
+          }
+        } else if (action === 'sheets-pull') {
+          const urlVal = document.getElementById('sheetsUrlInput').value.trim() || sheetsUrl;
+          if (!urlVal.startsWith('https://script.google.com/')) {
+            showToast('Ingresá primero la URL de Google Apps Script.', 'error');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Cargando...';
+          const ok = await syncPullFromSheets(urlVal, true);
+          btn.disabled = false;
+          btn.textContent = 'Traer desde Sheet';
+          if (ok) {
+            sheetsUrl = urlVal;
+            safeStorage.setItem(SHEETS_URL_KEY, sheetsUrl);
+            updateSheetsHeaderUI();
+            closeModal('sheetsModal');
+          }
+        } else if (action === 'sheets-disconnect') {
+          sheetsUrl = '';
+          safeStorage.removeItem(SHEETS_URL_KEY);
+          document.getElementById('sheetsUrlInput').value = '';
+          updateSheetsHeaderUI();
+          closeModal('sheetsModal');
+          showToast('Google Sheet desvinculado.', 'info');
+        } else if (action === 'open-backup-modal') {
+          document.getElementById('backupJsonTextarea').value = '';
+          openModal('backupModal');
+        } else if (action === 'export-json') {
+          const blob = new Blob([JSON.stringify(agreements, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `respaldo-acuerdos-multas-${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Archivo de respaldo descargado.', 'success');
+        } else if (action === 'import-json-text') {
+          const rawText = document.getElementById('backupJsonTextarea').value.trim();
+          if (!rawText) {
+            showToast('Pegá el contenido JSON o seleccioná un archivo.', 'error');
+            return;
+          }
+          try {
+            const parsed = JSON.parse(rawText);
+            if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+            agreements = parsed.map(normalizeAgreement).filter(Boolean);
+            saveAndSync();
+            render();
+            closeModal('backupModal');
+            showToast(`Respaldo restaurado (${agreements.length} acuerdo/s).`, 'success');
+          } catch (err) {
+            showToast('El texto JSON no tiene un formato válido.', 'error');
+          }
+        }
+      });
+
+      // =====================================================================
+      // EVENTOS DE FORMULARIOS E INPUTS
+      // =====================================================================
+      document.getElementById('agreementForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('formAgreementId').value;
+        const cliente = document.getElementById('formClientName').value.trim();
+        const deudaInicial = parseFloat(document.getElementById('formTotalDebt').value);
+        const notas = document.getElementById('formNotes').value.trim();
+
+        const fechas = [];
+        document.querySelectorAll('#modalDatesList .modal-date-row').forEach(row => {
+          const fecha = row.querySelector('.modal-date-input').value;
+          const pagada = row.querySelector('.modal-date-paid').checked;
+          if (fecha) {
+            fechas.push({
+              id: row.dataset.scheduleId || generateId(),
+              fecha,
+              pagada,
+              fechaPago: pagada ? (row.dataset.paidDate || getTodayISO()) : null,
+            });
+          }
         });
+
+        if (!cliente || isNaN(deudaInicial) || deudaInicial <= 0) {
+          showToast('Completá un nombre de cliente y un monto de deuda válido.', 'error');
+          return;
+        }
+        if (fechas.length === 0) {
+          showToast('Agregá al menos una fecha de compromiso.', 'error');
+          return;
+        }
+
+        if (editId) {
+          const ag = agreements.find(a => a.id === editId);
+          if (ag) {
+            ag.cliente = cliente;
+            ag.deudaInicial = deudaInicial;
+            ag.notas = notas;
+            ag.fechas = fechas;
+          }
+          showToast('Acuerdo modificado correctamente.', 'success');
+        } else {
+          agreements.unshift(normalizeAgreement({
+            id: generateId(),
+            cliente,
+            deudaInicial,
+            notas,
+            creadoEn: getTodayISO(),
+            fechas,
+            abonos: [],
+          }));
+          showToast('Acuerdo creado correctamente.', 'success');
+        }
+
+        saveAndSync();
+        closeModal('agreementModal');
+        render();
       });
 
-      // =====================================================================
-      // EXPORTAR / IMPORTAR RESPALDO JSON
-      // =====================================================================
-      document.getElementById('btnExport').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(agreements, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `respaldo-acuerdos-multas-${getTodayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Respaldo JSON descargado.', 'success');
+      document.getElementById('paymentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const agId = document.getElementById('payFormAgreementId').value;
+        const scheduleId = document.getElementById('payFormScheduleId').value;
+        const editAbonoId = document.getElementById('payFormEditAbonoId').value;
+        const monto = parseFloat(document.getElementById('payFormAmount').value);
+        const fecha = document.getElementById('payFormDate').value || getTodayISO();
+        let nota = document.getElementById('payFormNote').value.trim();
+
+        const ag = agreements.find(a => a.id === agId);
+        if (!ag || isNaN(monto) || monto <= 0) {
+          showToast('Ingresá un monto válido mayor a cero.', 'error');
+          return;
+        }
+
+        if (editAbonoId) {
+          const abono = (ag.abonos || []).find(a => a.id === editAbonoId);
+          if (abono) {
+            abono.monto = monto;
+            abono.fecha = fecha;
+            abono.nota = nota;
+          }
+          showToast('Abono actualizado.', 'success');
+        } else {
+          if (scheduleId && document.getElementById('payMarkScheduleCheckbox').checked) {
+            const sch = (ag.fechas || []).find(f => f.id === scheduleId);
+            if (sch) {
+              sch.pagada = true;
+              sch.fechaPago = fecha;
+              if (!nota) nota = `Pago compromiso ${formatDateES(sch.fecha)}`;
+            }
+          }
+          ag.abonos.push({
+            id: generateId(),
+            fecha,
+            monto,
+            nota,
+          });
+          showToast('Pago registrado y descontado de la deuda.', 'success');
+        }
+
+        saveAndSync();
+        closeModal('paymentModal');
+        render();
       });
 
-      document.getElementById('inputImport').addEventListener('change', e => {
+      document.getElementById('quickDateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const agId = document.getElementById('quickDateAgreementId').value;
+        const fecha = document.getElementById('quickDateInput').value;
+        const ag = agreements.find(a => a.id === agId);
+        if (!ag || !fecha) return;
+
+        ag.fechas.push({
+          id: generateId(),
+          fecha,
+          pagada: false,
+          fechaPago: null,
+        });
+
+        saveAndSync();
+        closeModal('quickDateModal');
+        render();
+        showToast('Fecha de compromiso agregada.', 'success');
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        render();
+      });
+
+      document.getElementById('backupFileInput').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!Array.isArray(parsed)) throw new Error('Formato inválido');
-            agreements = parsed.map(normalizeAgreement).filter(Boolean);
-            saveData();
-            render();
-            showToast('Respaldo importado correctamente.', 'success');
-          } catch (err) {
-            showToast('El archivo JSON no tiene un formato válido.', 'error');
-          }
+          document.getElementById('backupJsonTextarea').value = ev.target.result || '';
         };
         reader.readAsText(file);
         e.target.value = '';
       });
 
-      // =====================================================================
-      // CONFIGURACIÓN Y SINCRONIZACIÓN CON GOOGLE SHEETS
-      // =====================================================================
-      document.getElementById('btnOpenSheetsModal').addEventListener('click', () => {
-        document.getElementById('sheetsWebhookUrlInput').value = sheetsUrl;
-        document.getElementById('sheetsConflictBox').classList.add('hidden');
-        pendingRemoteAgreements = null;
-        const disconnectBtn = document.getElementById('btnDisconnectSheets');
-        if (sheetsUrl) disconnectBtn.classList.remove('hidden');
-        else disconnectBtn.classList.add('hidden');
-        openModal('sheetsConfigModal');
-      });
-
-      document.getElementById('btnSyncNow').addEventListener('click', async () => {
-        if (!sheetsUrl) return;
-        const icon = document.getElementById('syncNowIcon');
-        icon.classList.add('animate-spin');
-        try {
-          setSyncStatus('saving', 'Sincronizando...');
-          await pullFromGoogleSheets(sheetsUrl, true);
-          showToast('Datos actualizados desde Google Sheets.', 'success');
-        } catch (err) {
-          setSyncStatus('error', 'Error al sincronizar');
-          showToast('No se pudo sincronizar con Google Sheets.', 'error');
-        } finally {
-          icon.classList.remove('animate-spin');
-        }
-      });
-
-      document.getElementById('btnTestAndSaveSheets').addEventListener('click', async () => {
-        const urlInput = document.getElementById('sheetsWebhookUrlInput').value.trim();
-        if (!urlInput.startsWith('https://script.google.com/')) {
-          showToast('La URL debe comenzar con https://script.google.com/', 'error');
-          return;
-        }
-
-        const btn = document.getElementById('btnTestAndSaveSheets');
-        btn.disabled = true;
-        btn.textContent = 'Probando conexión...';
-
-        try {
-          const remoteAgreements = await pullFromGoogleSheets(urlInput, false);
-          sheetsUrl = urlInput;
-          localStorage.setItem(SHEETS_URL_KEY, sheetsUrl);
-          updateSheetsHeaderUI();
-
-          const localStr = JSON.stringify(agreements);
-          const remoteStr = JSON.stringify(remoteAgreements);
-
-          if (remoteAgreements.length === 0 && agreements.length > 0) {
-            // Sheet vacío y hay datos locales: los sube automáticamente
-            await pushToGoogleSheets(true);
-            closeModal('sheetsConfigModal');
-            showToast('Conectado y acuerdos locales subidos a Google Sheets.', 'success');
-          } else if (remoteAgreements.length > 0 && agreements.length === 0) {
-            // App vacía y Sheet con datos: los descarga automáticamente
-            agreements = remoteAgreements;
-            saveLocalOnly();
-            render();
-            setSyncStatus('saved', 'Guardado en Sheets ✓');
-            closeModal('sheetsConfigModal');
-            showToast('Conectado y acuerdos cargados desde Google Sheets.', 'success');
-          } else if (localStr !== remoteStr) {
-            // Ambos tienen datos distintos: deja elegir al usuario
-            pendingRemoteAgreements = remoteAgreements;
-            document.getElementById('sheetsConflictSummary').textContent =
-              `Tenés ${agreements.length} acuerdo(s) en este navegador y ${remoteAgreements.length} acuerdo(s) en Google Sheets.`;
-            document.getElementById('sheetsConflictBox').classList.remove('hidden');
-            showToast('Conexión exitosa. Elegí qué datos querés conservar.', 'info');
-          } else {
-            setSyncStatus('saved', 'Guardado en Sheets ✓');
-            closeModal('sheetsConfigModal');
-            showToast('Google Sheet conectado y sincronizado.', 'success');
-          }
-        } catch (err) {
-          console.error(err);
-          showToast('No se pudo conectar. Verificá que la implementación sea pública ("Cualquier persona").', 'error');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Probar y Guardar Conexión';
-        }
-      });
-
-      document.getElementById('btnLoadFromSheets').addEventListener('click', () => {
-        if (pendingRemoteAgreements) {
-          agreements = pendingRemoteAgreements;
-          pendingRemoteAgreements = null;
-          saveLocalOnly();
-          render();
-          setSyncStatus('saved', 'Guardado en Sheets ✓');
-          closeModal('sheetsConfigModal');
-          showToast('Datos cargados desde Google Sheets.', 'success');
-        }
-      });
-
-      document.getElementById('btnPushToSheets').addEventListener('click', async () => {
-        pendingRemoteAgreements = null;
-        await pushToGoogleSheets(false);
-        closeModal('sheetsConfigModal');
-      });
-
-      document.getElementById('btnDisconnectSheets').addEventListener('click', () => {
-        sheetsUrl = '';
-        pendingRemoteAgreements = null;
-        localStorage.removeItem(SHEETS_URL_KEY);
-        updateSheetsHeaderUI();
-        closeModal('sheetsConfigModal');
-        showToast('Google Sheet desvinculado.', 'info');
-      });
-
-      // Inicialización
-      loadData();
+      // Inicialización segura
+      initData();
       updateSheetsHeaderUI();
       render();
-
-      if (sheetsUrl) {
-        setSyncStatus('saving', 'Sincronizando...');
-        pullFromGoogleSheets(sheetsUrl, true).catch(() => {
-          setSyncStatus('error', 'Sin conexión a Sheets');
-        });
-      }
     })();
   </script>
 </body>
